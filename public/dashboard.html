@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – BTE | Beat The Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="/i18n.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chess-pieces.css">
+  <style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0c0e14;
+  --surface: #13161f;
+  --surface2: #1a1e2a;
+  --surface3: #1f2333;
+  --border: #252836;
+  --border2: #2e3347;
+  --accent: #e94560;
+  --accent-dim: rgba(233,69,96,.12);
+  --accent-border: rgba(233,69,96,.3);
+  --text: #e8eaf0;
+  --text-2: #8b92a8;
+  --text-3: #52586e;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,.12);
+  --blue: #3b82f6;
+}
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  min-height: 100vh;
+}
+.hidden { display: none !important; }
+.mono { font-family: 'DM Mono', monospace; }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(12,14,20,.92); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  height: 58px; display: flex; align-items: center; gap: 12px;
+}
+.nav-logo { display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--text);text-decoration:none; }
+.nav-center { flex:1;display:flex;justify-content:center;gap:4px; }
+.nav-tab {
+  padding: 6px 14px; border-radius: 8px; font-size:13px; font-weight:600;
+  background:transparent; border:none; color:var(--text-2); cursor:pointer;
+  transition:.15s;
+}
+.nav-tab:hover { color:var(--text); background:var(--surface2); }
+.nav-tab.active { color:var(--text); background:var(--surface2); border-bottom:2px solid var(--accent); border-radius:8px 8px 0 0; }
+.btn {
+  display:inline-flex;align-items:center;gap:5px;border:none;border-radius:8px;
+  font-family:inherit;font-weight:600;font-size:13px;padding:7px 14px;cursor:pointer;transition:.18s;text-decoration:none;
+}
+.btn-ghost { background:transparent;color:var(--text-2);border:1px solid transparent; }
+.btn-ghost:hover { color:var(--text);border-color:var(--border2); }
+.btn-primary { background:var(--accent);color:#fff; }
+.btn-primary:hover { filter:brightness(1.12); }
+.btn-sm { padding:5px 12px;font-size:12px; }
+
+/* ── LAYOUT ── */
+.page-wrap { max-width:1200px;margin:0 auto;padding:24px; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* ── CARDS ── */
+.card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;
+}
+.card-header {
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title { font-size:14px;font-weight:700; }
+.card-body { padding:20px; }
+
+/* ── PROFILE HEADER ── */
+.profile-header {
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:28px 32px;display:flex;align-items:center;gap:24px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.profile-header::before {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 50% 80% at 0% 50%,rgba(233,69,96,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.avatar {
+  width:68px;height:68px;border-radius:14px;
+  background:var(--accent-dim);border:1px solid var(--accent-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:700;color:var(--accent);flex-shrink:0;
+}
+.profile-info { flex:1; }
+.profile-name { font-size:22px;font-weight:700;margin-bottom:3px; }
+.profile-sub { font-size:13px;color:var(--text-2); }
+.profile-badges { display:flex;gap:8px;margin-top:10px; }
+.badge {
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text-2);
+}
+.badge.admin { background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.3);color:#a78bfa; }
+.profile-quick-stats { display:flex;gap:32px;margin-left:auto; }
+.qs { text-align:right; }
+.qs-val { font-size:22px;font-weight:700;color:var(--text);line-height:1; }
+.qs-label { font-size:11px;color:var(--text-3);margin-top:2px; }
+
+/* ── STATS GRID ── */
+.stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px; }
+.stat-card {
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;
+}
+.stat-label { font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px; }
+.stat-value { font-size:28px;font-weight:700;line-height:1;color:var(--text); }
+.stat-sub   { font-size:12px;color:var(--text-3);margin-top:4px; }
+.stat-value.green { color:var(--green); }
+.stat-value.accent { color:var(--accent); }
+.stat-value.amber { color:var(--amber); }
+
+/* ── WLD BAR ── */
+.wld-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px; }
+.wld-cell { text-align:center;padding:14px;border-radius:10px;border:1px solid; }
+.wld-cell.w { background:var(--green-dim);border-color:rgba(34,197,94,.2); }
+.wld-cell.d { background:var(--amber-dim);border-color:rgba(245,158,11,.2); }
+.wld-cell.l { background:var(--red-dim);border-color:rgba(239,68,68,.2); }
+.wld-val   { font-size:28px;font-weight:700; }
+.wld-val.w { color:var(--green); }
+.wld-val.d { color:var(--amber); }
+.wld-val.l { color:var(--red); }
+.wld-label { font-size:11px;font-weight:600;color:var(--text-2);margin-top:2px; }
+.wld-pct   { font-size:12px;color:var(--text-3);margin-top:2px; }
+
+/* ── WLD STACKED BAR ── */
+.stacked-bar { height:8px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:8px; }
+.stacked-bar .seg { height:100%;transition:width .6s ease; }
+
+/* ── GAME LOG TABLE ── */
+.games-table { width:100%;border-collapse:collapse; }
+.games-table th {
+  text-align:left;font-size:11px;font-weight:700;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;
+  border-bottom:1px solid var(--border);
+}
+.games-table td { padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle; }
+.games-table tr:last-child td { border-bottom:none; }
+.games-table tbody tr { transition:background .1s;cursor:pointer; }
+.games-table tbody tr:hover { background:var(--surface2); }
+.result-pill {
+  display:inline-flex;align-items:center;padding:2px 9px;
+  border-radius:20px;font-size:11px;font-weight:700;
+}
+.result-pill.win  { background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.25); }
+.result-pill.draw { background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.25); }
+.result-pill.loss { background:var(--red-dim);  color:var(--red);  border:1px solid rgba(239,68,68,.25); }
+.tc-pill {
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text-2);
+}
+.quality-dot { width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px; }
+.score-cell { font-family:'DM Mono',monospace;font-weight:600;color:var(--accent); }
+.acc-cell   { font-family:'DM Mono',monospace;color:var(--text-2); }
+
+/* ── PAGINATION ── */
+.pagination { display:flex;gap:6px;justify-content:center;margin-top:16px; }
+.page-btn {
+  min-width:32px;height:32px;border-radius:8px;padding:0 10px;
+  background:transparent;border:1px solid var(--border2);color:var(--text-2);
+  font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;
+}
+.page-btn:hover { border-color:var(--accent);color:var(--accent); }
+.page-btn.active { background:var(--accent);border-color:var(--accent);color:#fff; }
+.page-btn:disabled { opacity:.4;cursor:default; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  padding:48px;text-align:center;color:var(--text-3);
+}
+.empty-state .es-icon { font-size:40px;margin-bottom:12px; }
+.empty-state .es-title { font-size:15px;font-weight:600;color:var(--text-2);margin-bottom:6px; }
+.empty-state .es-desc  { font-size:13px;line-height:1.6; }
+
+/* ── ANALYSIS MODAL ── */
+.overlay {
+  position:fixed;inset:0;background:rgba(0,0,0,.82);
+  display:none;align-items:center;justify-content:center;
+  z-index:300;padding:16px;
+}
+.overlay.open { display:flex; }
+.analysis-modal {
+  background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+  width:100%;max-width:980px;max-height:92vh;overflow:hidden;
+  display:flex;flex-direction:column;
+  animation:modal-in .2s ease;
+}
+@keyframes modal-in { from{opacity:0;transform:scale(.97) translateY(10px)} }
+.am-header {
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.am-title { font-size:15px;font-weight:700;flex:1; }
+.am-body {
+  flex:1;overflow:hidden;
+  display:grid;grid-template-columns:380px 1fr;
+}
+.am-left {
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.am-board-area {
+  padding:16px;flex-shrink:0;
+  background:var(--surface2);border-bottom:1px solid var(--border);
+}
+.am-board-wrap { display:flex;gap:10px;align-items:center; }
+
+/* Eval bar */
+.eval-bar {
+  width:14px;border-radius:4px;overflow:hidden;height:100%;
+  display:flex;flex-direction:column;flex-shrink:0;
+  background:var(--border2);
+}
+.eval-bar-black { background:#475569;transition:height .35s ease; }
+.eval-bar-white { background:#f0d9b5;flex:1; }
+.eval-text {
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--text-3);text-align:center;margin-top:4px;
+}
+
+/* Mini board */
+.mini-board {
+  flex:1;display:grid;grid-template-columns:repeat(8,1fr);
+  border:2px solid var(--border2);border-radius:6px;overflow:hidden;
+  aspect-ratio:1;
+}
+.msq { aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative; }
+.msq.light { background:#f0d9b5; }
+.msq.dark  { background:#b58863; }
+.msq.last-move { background:#cdd26a !important; }
+.msq.selected { box-shadow:inset 0 0 0 3px rgba(233,69,96,.9); }
+.msq .mpc { font-size:clamp(12px,3vw,22px);line-height:1;pointer-events:none;user-select:none; }
+
+/* Controls */
+.am-controls {
+  display:flex;gap:8px;justify-content:center;padding:10px 16px;
+  border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.ctrl-btn {
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--border2);
+  background:transparent;color:var(--text-2);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;transition:.15s;
+}
+.ctrl-btn:hover { border-color:var(--accent);color:var(--accent); }
+.ctrl-btn:disabled { opacity:.35;cursor:default; }
+
+/* Move list */
+.am-moves {
+  flex:1;overflow-y:auto;padding:12px;
+}
+.move-pair { display:flex;gap:4px;margin-bottom:2px;align-items:center; }
+.move-num  { width:28px;font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace;flex-shrink:0; }
+.move-btn  {
+  flex:1;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:500;
+  background:transparent;border:1px solid transparent;
+  color:var(--text-2);cursor:pointer;text-align:left;font-family:inherit;transition:.12s;
+}
+.move-btn:hover { background:var(--surface2);color:var(--text); }
+.move-btn.active { background:var(--accent-dim);border-color:var(--accent-border);color:var(--text); }
+.move-btn.blunder { color:#f87171; }
+.move-btn.mistake { color:var(--amber); }
+.move-btn.best    { color:var(--green); }
+
+/* Right side - stats */
+.am-right { overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px; }
+.am-stat-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.am-stat {
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;
+}
+.am-stat-label { font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px; }
+.am-stat-val { font-size:20px;font-weight:700; }
+.am-stat-val.accent { color:var(--accent); }
+.am-stat-val.green  { color:var(--green); }
+.am-stat-val.amber  { color:var(--amber); }
+
+/* Accuracy chart */
+.acc-chart { height:80px;position:relative; }
+.acc-chart svg { width:100%;height:100%; }
+
+/* Move info */
+.move-info-box {
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;
+  font-size:13px;
+}
+.move-info-row { display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border); }
+.move-info-row:last-child { border-bottom:none; }
+.move-info-key { color:var(--text-2); }
+.move-info-val { font-weight:600;font-family:'DM Mono',monospace; }
+
+/* Classification */
+.classification { text-align:center;padding:10px;border-radius:10px;border:1px solid; }
+.classification.best     { background:var(--green-dim);border-color:rgba(34,197,94,.25);color:var(--green); }
+.classification.excellent{ background:var(--green-dim);border-color:rgba(34,197,94,.2);color:#86efac; }
+.classification.good     { background:var(--amber-dim);border-color:rgba(245,158,11,.2);color:var(--amber); }
+.classification.inaccuracy{background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.25);color:#fb923c; }
+.classification.mistake  { background:var(--red-dim);border-color:rgba(239,68,68,.25);color:var(--red); }
+.classification.blunder  { background:rgba(185,28,28,.15);border-color:rgba(239,68,68,.4);color:#f87171; }
+.classification-label { font-size:13px;font-weight:700; }
+.classification-cp    { font-size:11px;margin-top:2px;opacity:.8; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:4px;height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2);border-radius:2px; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 20px;font-size:13px;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:999;
+  opacity:0;pointer-events:none;transition:opacity .2s,bottom .2s;white-space:nowrap;
+}
+.toast.show { opacity:1;bottom:32px; }
+.toast.success { border-color:rgba(34,197,94,.4);color:var(--green); }
+.toast.error   { border-color:rgba(233,69,96,.4);color:var(--accent); }
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  display:inline-block;width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--border2);border-top-color:var(--accent);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ── RESPONSIVE ── */
+/* ── AD SLOTS ── */
+.ad-banner-dash {
+  display: flex; align-items: center; justify-content: center;
+  height: 54px; border: 1px dashed #334155; border-radius: 8px;
+  color: #475569; font-size: 11px; margin: 16px 0;
+}
+.ad-infeed-dash {
+  display: flex; align-items: center; justify-content: center;
+  height: 30px; border: 1px dashed #334155; border-radius: 6px;
+  color: #475569; font-size: 10px; margin-bottom: 12px;
+}
+.ad-anchor-dash {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  height: 52px; display: flex; align-items: center; justify-content: center;
+  background: rgba(15,23,42,.97); border-top: 1px solid #334155;
+  color: #475569; font-size: 11px;
+}
+
+@media (max-width:900px) {
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+  .am-body { grid-template-columns:1fr; max-height:none; }
+  .am-left { border-right:none; border-bottom:1px solid var(--border); }
+  .am-right { max-height:60vh; }
+  .profile-quick-stats { display:none; }
+  .profile-header { flex-wrap:wrap; padding:20px; }
+  /* WLD + TC breakdown: stack */
+  .card + .card { margin-top: 0; }
+  /* Overview 2-col section */
+  div[style*="grid-template-columns:1fr 1fr"] { display:flex !important; flex-direction:column; gap:12px; }
+}
+@media (max-width:680px) {
+  .stats-two-col { grid-template-columns:1fr !important; }
+  /* Nav: hide "Play" label, keep icon */
+  .nav-center { display:none; }
+  /* Show tabs as bottom bar instead */
+  .page-wrap { padding:12px 12px 80px; }
+  .stats-grid { grid-template-columns:1fr 1fr; gap:10px; }
+  .stat-card { padding:14px; }
+  .stat-value { font-size:22px; }
+  .profile-header { padding:16px; gap:14px; }
+  .avatar { width:52px; height:52px; font-size:20px; }
+  .profile-name { font-size:18px; }
+  .wld-grid { gap:8px; }
+  .wld-val { font-size:22px; }
+  /* History table: hide accuracy + quality on mobile */
+  .games-table th:nth-child(4),
+  .games-table td:nth-child(4),
+  .games-table th:nth-child(5),
+  .games-table td:nth-child(5) { display:none; }
+  /* Analysis modal: full screen */
+  .analysis-modal { border-radius:0; max-height:100vh; height:100vh; }
+  .overlay { padding:0; }
+  .am-board-area { padding:10px; }
+  .am-right { padding:12px; gap:10px; }
+  .am-stat-grid { grid-template-columns:1fr 1fr; gap:8px; }
+  .am-stat-val { font-size:16px; }
+  /* Stats page */
+  div[style*="grid-template-columns:1fr 1fr"][id] { flex-direction:column; }
+}
+
+/* ── MOBILE NAV TABS (bottom bar) ── */
+@media (max-width:680px) {
+  .mobile-tabs {
+    position:fixed; bottom:0; left:0; right:0; z-index:90;
+    background:rgba(12,14,20,.97); border-top:1px solid var(--border);
+    display:flex; height:60px;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  }
+  .mobile-tab {
+    flex:1; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:2px; background:none; border:none;
+    color:var(--text-3); cursor:pointer; font-family:inherit;
+    font-size:10px; font-weight:600; transition:.15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mobile-tab.active { color:var(--accent); }
+  .mobile-tab .tab-icon { font-size:18px; }
+}
+.lang-btn.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;}
+
+  </style>
+  <script src="/chess-pieces.js"></script>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <a href="/index.html" class="nav-logo">⚔️ <span><span style="color:#e94560;">BTE</span> – Beat The Engine</span></a>
+    <div class="nav-center" id="navTabs">
+      <button class="nav-tab active" onclick="showPage('overview')">Overview</button>
+      <button class="nav-tab" onclick="showPage('history')">Game History</button>
+      <button class="nav-tab" onclick="showPage('stats')">Statistics</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-left:auto;">
+      <a href="/game.html" class="btn btn-primary btn-sm">▶ Play</a>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="page-wrap">
+
+  <!-- LOADING STATE -->
+  <div id="loadingState" style="text-align:center;padding:80px;color:var(--text-3);">
+    <div class="spinner" style="width:32px;height:32px;margin:0 auto 16px;"></div>
+    <div>Loading dashboard…</div>
+  </div>
+
+  <!-- ── OVERVIEW PAGE ── -->
+  <div class="page" id="page-overview">
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="avatar" id="profileAvatar">?</div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-sub" id="profileSub">Member since —</div>
+        <div class="profile-badges" id="profileBadges"></div>
+      </div>
+      <div class="profile-quick-stats">
+        <div class="qs">
+          <div class="qs-val" id="qsRank">—</div>
+          <div class="qs-label">Weekly rank</div>
+        </div>
+        <div class="qs">
+          <div class="qs-val" id="qsBestPS" style="color:var(--accent)">—</div>
+          <div class="qs-label">Best PS</div>
+        </div>
+        <div class="qs">
+          <div class="qs-val" id="qsTotalGames">0</div>
+          <div class="qs-label">Total games</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Performance Score</div>
+        <div class="stat-value accent" id="statAvgPS">—</div>
+        <div class="stat-sub" id="statPsSub">avg this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Accuracy</div>
+        <div class="stat-value green" id="statAvgAcc">—</div>
+        <div class="stat-sub">post-book moves</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Win Rate</div>
+        <div class="stat-value" id="statWinRate">—</div>
+        <div class="stat-sub">of all games</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Weekly Points</div>
+        <div class="stat-value amber" id="statTotalPts">—</div>
+        <div class="stat-sub" id="statPtsSub">this week</div>
+      </div>
+    </div>
+
+    <!-- AD BANNER: di antara Stats Cards dan WLD/Recent -->
+    <div id="ad-banner-wrap-dash"><div class="ad-banner-dash">📢 AdSense Banner — 728×90 / 320×50</div></div>
+
+    <!-- WLD + Recent -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Win / Draw / Loss</div>
+        </div>
+        <div class="card-body">
+          <div class="wld-grid">
+            <div class="wld-cell w">
+              <div class="wld-val w" id="wldW">0</div>
+              <div class="wld-label">WINS</div>
+              <div class="wld-pct" id="wldWpct">0%</div>
+            </div>
+            <div class="wld-cell d">
+              <div class="wld-val d" id="wldD">0</div>
+              <div class="wld-label">DRAWS</div>
+              <div class="wld-pct" id="wldDpct">0%</div>
+            </div>
+            <div class="wld-cell l">
+              <div class="wld-val l" id="wldL">0</div>
+              <div class="wld-label">LOSSES</div>
+              <div class="wld-pct" id="wldLpct">0%</div>
+            </div>
+          </div>
+          <div class="stacked-bar" id="wldBar">
+            <div class="seg" style="background:var(--green);width:0%"></div>
+            <div class="seg" style="background:var(--amber);width:0%"></div>
+            <div class="seg" style="background:var(--red);width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Time Controls</div>
+        </div>
+        <div class="card-body" id="tcBreakdown" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="color:var(--text-3);font-size:13px;">No games yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent games -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Games</div>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('history')">View all →</button>
+      </div>
+      <div id="recentGamesBody">
+        <div class="empty-state">
+          <div class="es-icon">♟</div>
+          <div class="es-title">No games yet</div>
+          <div class="es-desc">Play your first game to see your history here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HISTORY PAGE ── -->
+  <div class="page" id="page-history">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Game History</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="filterTC" onchange="filterGames()" style="background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;">
+            <option value="">All time controls</option>
+            <option value="bullet">⚡ Bullet</option>
+            <option value="blitz">🔥 Blitz</option>
+            <option value="rapid">⏱ Rapid</option>
+          </select>
+          <select id="filterResult" onchange="filterGames()" style="background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;">
+            <option value="">All results</option>
+            <option value="1">Wins</option>
+            <option value="0.5">Draws</option>
+            <option value="0">Losses</option>
+          </select>
+        </div>
+      </div>
+      <!-- AD IN-FEED: di atas daftar riwayat game -->
+      <div style="padding:0 20px;"><div id="ad-infeed-wrap-dash"><div class="ad-infeed-dash">Ad (In-feed)</div></div></div>
+      <div id="historyBody">
+        <div class="empty-state">
+          <div class="es-icon">📋</div>
+          <div class="es-title">No games yet</div>
+          <div class="es-desc">Your complete game history will appear here.</div>
+        </div>
+      </div>
+      <div class="pagination" id="historyPagination"></div>
+    </div>
+  </div>
+
+  <!-- ── STATS PAGE ── -->
+  <div class="page" id="page-stats">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="stats-two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Performance by Time Control</div></div>
+        <div class="card-body" id="statsTC">
+          <div class="empty-state" style="padding:24px;"><div class="es-title">No data yet</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Quality Distribution</div></div>
+        <div class="card-body" id="statsQuality">
+          <div class="empty-state" style="padding:24px;"><div class="es-title">No data yet</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header"><div class="card-title">Performance Score Over Time</div></div>
+      <div class="card-body">
+        <div style="height:160px;" id="psChart">
+          <div class="empty-state" style="padding:24px;"><div class="es-title">Not enough data</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page-wrap -->
+
+<!-- ── ANALYSIS MODAL ── -->
+<div class="overlay" id="analysisOverlay">
+  <div class="analysis-modal">
+    <div class="am-header">
+      <div class="am-title" id="amTitle">Game Analysis</div>
+      <div id="amHeaderBadges" style="display:flex;gap:6px;"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeAnalysis()" style="margin-left:auto;">✕ Close</button>
+    </div>
+    <div class="am-body">
+      <!-- LEFT: Board + Controls + Move List -->
+      <div class="am-left">
+        <div class="am-board-area">
+          <div class="am-board-wrap" id="amBoardWrap">
+            <div style="display:flex;flex-direction:column;align-items:center;height:100%;">
+              <div class="eval-bar" id="evalBar" style="height:280px;">
+                <div class="eval-bar-black" id="evalBlack" style="height:50%;"></div>
+                <div class="eval-bar-white" style="flex:1;"></div>
+              </div>
+              <div class="eval-text" id="evalText">0.0</div>
+            </div>
+            <div style="flex:1;">
+              <div class="mini-board" id="amBoard"></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--text-2);">
+            <span id="amPlayerLabel">You (White)</span>
+            <span id="amMoveLabel" style="font-family:'DM Mono',monospace;">— / —</span>
+          </div>
+        </div>
+        <div class="am-controls">
+          <button class="ctrl-btn" id="ctrlFirst" onclick="gotoMove(0)" title="First move">⏮</button>
+          <button class="ctrl-btn" id="ctrlPrev"  onclick="prevMove()"  title="Previous">◀</button>
+          <button class="ctrl-btn" id="ctrlNext"  onclick="nextMove()"  title="Next">▶</button>
+          <button class="ctrl-btn" id="ctrlLast"  onclick="gotoMove(analysisState.moves.length)" title="Last move">⏭</button>
+        </div>
+        <div class="am-moves" id="amMoveList"></div>
+      </div>
+
+      <!-- RIGHT: Analysis stats -->
+      <div class="am-right">
+        <div class="card-title" style="margin-bottom:8px;">Game Summary</div>
+        <div class="am-stat-grid">
+          <div class="am-stat">
+            <div class="am-stat-label">Performance Score</div>
+            <div class="am-stat-val accent" id="amPS">—</div>
+          </div>
+          <div class="am-stat">
+            <div class="am-stat-label">Accuracy</div>
+            <div class="am-stat-val green" id="amAcc">—</div>
+          </div>
+          <div class="am-stat">
+            <div class="am-stat-label">Quality</div>
+            <div class="am-stat-val" id="amQuality">—</div>
+          </div>
+          <div class="am-stat">
+            <div class="am-stat-label">Book Moves</div>
+            <div class="am-stat-val" id="amBook">—</div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:8px;">Current Move</div>
+        <div class="classification" id="amClassification">
+          <div class="classification-label">Select a move</div>
+          <div class="classification-cp"></div>
+        </div>
+        <div class="move-info-box" id="amMoveInfo">
+          <div class="move-info-row">
+            <span class="move-info-key">Move</span>
+            <span class="move-info-val" id="miMove">—</span>
+          </div>
+          <div class="move-info-row">
+            <span class="move-info-key">Eval before</span>
+            <span class="move-info-val" id="miEvalBefore">—</span>
+          </div>
+          <div class="move-info-row">
+            <span class="move-info-key">Eval after</span>
+            <span class="move-info-val" id="miEvalAfter">—</span>
+          </div>
+          <div class="move-info-row">
+            <span class="move-info-key">CP Loss</span>
+            <span class="move-info-val" id="miCpLoss">—</span>
+          </div>
+          <div class="move-info-row">
+            <span class="move-info-key">Move accuracy</span>
+            <span class="move-info-val" id="miMoveAcc">—</span>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:8px;">Accuracy Chart</div>
+        <div class="acc-chart">
+          <svg id="accChartSvg" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22c55e" stop-opacity=".4"/>
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="accChartFill" fill="url(#accGrad)"/>
+            <path id="accChartLine" fill="none" stroke="#22c55e" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="card-title" style="margin-bottom:8px;">Move Classifications</div>
+        <div id="moveClassStats" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="am-stat"><div class="am-stat-label">Best Moves</div><div class="am-stat-val green" id="mcBest">0</div></div>
+          <div class="am-stat"><div class="am-stat-label">Good Moves</div><div class="am-stat-val" id="mcGood">0</div></div>
+          <div class="am-stat"><div class="am-stat-label">Inaccuracies</div><div class="am-stat-val amber" id="mcInaccuracy">0</div></div>
+          <div class="am-stat"><div class="am-stat-label">Mistakes</div><div class="am-stat-val" style="color:var(--red)" id="mcMistake">0</div></div>
+          <div class="am-stat"><div class="am-stat-label">Blunders</div><div class="am-stat-val" style="color:#f87171" id="mcBlunder">0</div></div>
+          <div class="am-stat"><div class="am-stat-label">Book Moves</div><div class="am-stat-val" id="mcBook">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── MOBILE BOTTOM TABS ── -->
+<div class="mobile-tabs" id="mobileTabs" style="display:none;">
+  <button class="mobile-tab active" onclick="showPage('overview');setMobileTab(this)">
+    <span class="tab-icon">◎</span>Overview
+  </button>
+  <button class="mobile-tab" onclick="showPage('history');setMobileTab(this)">
+    <span class="tab-icon">📋</span>History
+  </button>
+  <button class="mobile-tab" onclick="showPage('stats');setMobileTab(this)">
+    <span class="tab-icon">📊</span>Stats
+  </button>
+  <button class="mobile-tab" onclick="window.location.href='/index.html'">
+    <span class="tab-icon">♟</span>Play
+  </button>
+</div>
+
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────
+const PIECE_UNICODE = {
+  K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',
+  k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟',
+};
+const QUALITY_COLORS = {
+  'Legendary':'#ff6b6b','Brilliant':'#00bcd4','Excellent':'#4caf50',
+  'Good':'#8bc34a','Average':'#ffeb3b','Inaccurate':'#ff9800','Poor':'#f44336',
+};
+const BOOK_MOVE_LIMIT = 20;
+
+// ── LANG SYNC ─────────────────────────────────────────────────
+function _detectDashLang() {
+  const s = localStorage.getItem('chess_lang') || localStorage.getItem('lang');
+  if (s === 'en' || s === 'id') return s;
+  const n = (navigator.language || 'en').toLowerCase();
+  return (n.startsWith('id') || n.startsWith('ms')) ? 'id' : 'en';
+}
+let _dashLang = _detectDashLang(); // mutable so toggle works
+
+const DASH_LABEL = {
+  en: {
+    overview:'Overview', history:'Game History', stats:'Statistics', play:'▶ Play', signout:'Sign out',
+    tab_overview:'Overview', tab_history:'History', tab_stats:'Stats', tab_play:'Play',
+    loading:'Loading dashboard…',
+    result_win:'Win', result_draw:'Draw', result_loss:'Loss',
+    col_result:'Result', col_time:'Time', col_ps:'PS', col_acc:'Accuracy', col_quality:'Quality', col_date:'Date',
+    no_games:'No games yet', no_games_desc:'Play your first game to see your history here.',
+    no_games_hist:'No game history', no_games_hist_desc:'Your complete game history will appear here.',
+    no_data:'No data yet', not_enough:'Not enough data',
+    view_all:'View all →',
+    recent_games:'Recent Games', wld_title:'Win / Draw / Loss', tc_title:'Time Controls',
+    stat_ps:'Performance Score', stat_ps_sub:'avg this week', stat_acc:'Avg Accuracy', stat_acc_sub:'post-book moves',
+    stat_wr:'Win Rate', stat_wr_sub:'of all games', stat_pts:'Total Points', stat_pts_sub:'lifetime accumulated',
+    wins:'WINS', draws:'DRAWS', losses:'LOSSES',
+    weekly_rank:'Weekly rank', best_ps:'Best PS', total_games:'Total games',
+    history_title:'Game History', stats_tc:'Performance by Time Control', stats_quality:'Quality Distribution',
+    stats_ps:'Performance Score Over Time',
+    analysis_close:'✕ Close', analysis_title:'Game Analysis',
+    am_ps:'Performance Score', am_acc:'Accuracy', am_quality:'Quality', am_book:'Book Moves',
+    current_move:'Current Move', select_move:'Select a move', start_pos:'Start position',
+    move_lbl:'Move', eval_before:'Eval before', eval_after:'Eval after', cp_loss:'CP Loss', move_acc:'Move accuracy',
+    acc_chart:'Accuracy Chart', move_class:'Move Classifications',
+    mc_best:'Best Moves', mc_good:'Good Moves', mc_inaccuracy:'Inaccuracies', mc_mistake:'Mistakes',
+    mc_blunder:'Blunders', mc_book:'Book Moves',
+    avg_ps:'Avg PS', best:'Best PS', win_rate:'Win rate', games:'games',
+    filter_all_tc:'All time controls', filter_all_result:'All results',
+    filter_wins:'Wins', filter_draws:'Draws', filter_losses:'Losses',
+  },
+  id: {
+    overview:'Ikhtisar', history:'Riwayat Game', stats:'Statistik', play:'▶ Main', signout:'Keluar',
+    tab_overview:'Ikhtisar', tab_history:'Riwayat', tab_stats:'Statistik', tab_play:'Main',
+    loading:'Memuat dasbor…',
+    result_win:'Menang', result_draw:'Seri', result_loss:'Kalah',
+    col_result:'Hasil', col_time:'Waktu', col_ps:'PS', col_acc:'Akurasi', col_quality:'Kualitas', col_date:'Tanggal',
+    no_games:'Belum ada game', no_games_desc:'Main game pertamamu untuk melihat riwayat di sini.',
+    no_games_hist:'Belum ada riwayat', no_games_hist_desc:'Riwayat game lengkapmu akan muncul di sini.',
+    no_data:'Belum ada data', not_enough:'Data tidak cukup',
+    view_all:'Lihat semua →',
+    recent_games:'Game Terbaru', wld_title:'Menang / Seri / Kalah', tc_title:'Kontrol Waktu',
+    stat_ps:'Skor Performa', stat_ps_sub:'rata-rata minggu ini', stat_acc:'Akurasi Rata-rata', stat_acc_sub:'langkah pasca-buku',
+    stat_wr:'Tingkat Kemenangan', stat_wr_sub:'dari semua game', stat_pts:'Total Poin', stat_pts_sub:'terkumpul seumur hidup',
+    wins:'MENANG', draws:'SERI', losses:'KALAH',
+    weekly_rank:'Peringkat minggu', best_ps:'PS Terbaik', total_games:'Total game',
+    history_title:'Riwayat Game', stats_tc:'Performa per Kontrol Waktu', stats_quality:'Distribusi Kualitas',
+    stats_ps:'Skor Performa dari Waktu ke Waktu',
+    analysis_close:'✕ Tutup', analysis_title:'Analisis Game',
+    am_ps:'Skor Performa', am_acc:'Akurasi', am_quality:'Kualitas', am_book:'Langkah Buku',
+    current_move:'Langkah Saat Ini', select_move:'Pilih langkah', start_pos:'Posisi awal',
+    move_lbl:'Langkah', eval_before:'Eval sebelum', eval_after:'Eval sesudah', cp_loss:'CP Loss', move_acc:'Akurasi langkah',
+    acc_chart:'Grafik Akurasi', move_class:'Klasifikasi Langkah',
+    mc_best:'Langkah Terbaik', mc_good:'Langkah Baik', mc_inaccuracy:'Ketidaktepatan', mc_mistake:'Kesalahan',
+    mc_blunder:'Blunder', mc_book:'Langkah Buku',
+    avg_ps:'PS Rata-rata', best:'PS Terbaik', win_rate:'Tingkat menang', games:'game',
+    filter_all_tc:'Semua kontrol waktu', filter_all_result:'Semua hasil',
+    filter_wins:'Kemenangan', filter_draws:'Seri', filter_losses:'Kekalahan',
+  }
+};
+function DT(k) { return (DASH_LABEL[_dashLang] || DASH_LABEL.en)[k] || k; }
+
+// Apply dashboard labels
+function setDashLang(l) {
+  _dashLang = l;
+  localStorage.setItem('chess_lang', l);
+  localStorage.setItem('lang', l);
+  if (typeof I18n !== 'undefined') I18n.setLang(l);
+  applyDashLang();
+  // Update toggle buttons
+  document.querySelectorAll('[data-lang-btn]').forEach(b =>
+    b.classList.toggle('active', b.dataset.langBtn === l)
+  );
+}
+
+// Listen for lang changes triggered from I18n module
+document.addEventListener('langchange', function(e) {
+  if (e.detail && e.detail.lang !== _dashLang) {
+    _dashLang = e.detail.lang;
+    applyDashLang();
+  }
+});
+
+function applyDashLang() {
+  // Nav tabs
+  document.querySelectorAll('.nav-tab')[0].textContent = DT('overview');
+  document.querySelectorAll('.nav-tab')[1].textContent = DT('history');
+  document.querySelectorAll('.nav-tab')[2].textContent = DT('statistics') || DT('stats');
+  // Mobile tabs
+  const mtabs = document.querySelectorAll('.mobile-tab');
+  if (mtabs[0]) mtabs[0].innerHTML = `<span class="tab-icon">◎</span>${DT('tab_overview')}`;
+  if (mtabs[1]) mtabs[1].innerHTML = `<span class="tab-icon">📋</span>${DT('tab_history')}`;
+  if (mtabs[2]) mtabs[2].innerHTML = `<span class="tab-icon">📊</span>${DT('tab_stats')}`;
+  if (mtabs[3]) mtabs[3].innerHTML = `<span class="tab-icon">♟</span>${DT('tab_play')}`;
+  // Buttons in nav
+  document.querySelector('a[href="/game.html"].btn-primary').textContent = DT('play');
+  // Filters
+  const filterTC = document.getElementById('filterTC');
+  if (filterTC) {
+    filterTC.options[0].text = DT('filter_all_tc');
+  }
+  const filterResult = document.getElementById('filterResult');
+  if (filterResult) {
+    filterResult.options[0].text = DT('filter_all_result');
+    filterResult.options[1].text = DT('filter_wins');
+    filterResult.options[2].text = DT('filter_draws');
+    filterResult.options[3].text = DT('filter_losses');
+  }
+  // Card titles
+  const cardTitles = document.querySelectorAll('.card-title');
+  // Loading text
+  const loading = document.getElementById('loadingState');
+  if (loading) loading.querySelector('div:last-child').textContent = DT('loading');
+}
+let token = localStorage.getItem('chess_token');
+let me = null;
+
+async function apiFetch(url, opts={}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  try {
+    const r = await fetch(url, { headers: h, ...opts });
+    const data = await r.json();
+    return { ok: r.ok, data, status: r.status };
+  } catch(e) {
+    return { ok: false, data: { error: 'Network error' } };
+  }
+}
+
+async function initDashboard() {
+  if (!token) { window.location.href = '/index.html'; return; }
+  const { ok, data } = await apiFetch('/api/auth/me');
+  if (!ok) { window.location.href = '/index.html'; return; }
+  me = data;
+  document.getElementById('loadingState').classList.add('hidden');
+  document.getElementById('page-overview').classList.add('active');
+  await loadAllData();
+}
+
+// ── ADS ───────────────────────────────────────────────────────
+let _adsenseScriptLoadedDash = false;
+
+function _loadAdSenseScriptDash(publisherId) {
+  if (_adsenseScriptLoadedDash) return;
+  _adsenseScriptLoadedDash = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
+  document.head.appendChild(s);
+}
+
+function _renderAdUnitDash(wrapId, publisherId, slotId, format) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  if (!publisherId || !slotId) return; // Tetap tampilkan placeholder
+  const styleMap = {
+    banner: 'display:block;width:100%;',
+    infeed: 'display:block;width:100%;',
+    anchor: 'display:block;width:100%;',
+  };
+  wrap.innerHTML = `
+    <ins class="adsbygoogle"
+      style="${styleMap[format] || 'display:block;'}"
+      data-ad-client="${publisherId}"
+      data-ad-slot="${slotId}"
+      data-ad-format="${format === 'anchor' ? 'auto' : 'auto'}"
+      data-full-width-responsive="true"></ins>`;
+  _loadAdSenseScriptDash(publisherId);
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
+}
+
+async function loadAdsDashboard() {
+  try {
+    const r = await fetch('/api/config');
+    if (!r.ok) return;
+    const cfg = await r.json();
+    if (!cfg.adsense) return;
+    const { publisherId, bannerSlot, infeedSlot, anchorSlot } = cfg.adsense;
+    _renderAdUnitDash('ad-banner-wrap-dash', publisherId, bannerSlot, 'banner');
+    _renderAdUnitDash('ad-infeed-wrap-dash', publisherId, infeedSlot,  'infeed');
+    _renderAdUnitDash('ad-anchor-wrap-dash', publisherId, anchorSlot,  'anchor');
+  } catch(e) {}
+}
+
+function doLogout() {
+  // Revoke token server-side agar token tidak bisa dipakai lagi
+  if (token) {
+    fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    }).catch(() => {});
+  }
+  localStorage.removeItem('chess_token');
+  window.location.href = '/index.html';
+}
+
+// ── PAGE NAV ──────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name.split('-')[0].toLowerCase())) t.classList.add('active');
+  });
+}
+
+// ── DATA LOADING ──────────────────────────────────────────────
+let allGames = [];
+let leaderboardData = [];
+let serverStats = null;
+let weeklyData  = null;
+
+async function loadAllData() {
+  const [gamesRes, lbRes] = await Promise.all([
+    apiFetch('/api/user/games?per=200'),
+    apiFetch('/api/leaderboard'),
+  ]);
+  if (gamesRes.ok) {
+    allGames    = gamesRes.data?.games  || [];
+    serverStats = gamesRes.data?.stats  || null;
+    weeklyData  = gamesRes.data?.weekly || null;
+  }
+  if (lbRes.ok) leaderboardData = Array.isArray(lbRes.data) ? lbRes.data : [];
+
+  filteredGames = allGames;
+  renderProfile();
+  renderOverviewStats();
+  renderRecentGames();
+  renderHistory();
+  renderStatsPage();
+}
+
+// ── PROFILE ───────────────────────────────────────────────────
+function renderProfile() {
+  const initials = me.username.slice(0, 2).toUpperCase();
+  document.getElementById('profileAvatar').textContent = initials;
+  document.getElementById('profileName').textContent = me.username;
+  // Tampilkan tanggal bergabung
+  const joinDate = me.createdAt
+    ? new Date(me.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+    : null;
+  document.getElementById('profileSub').textContent = joinDate ? `Member since ${joinDate}` : `@${me.username}`;
+
+  // Weekly rank — cari dari leaderboard data
+  const myLbEntry = leaderboardData.find(u => u.username === me.username);
+  const weeklyRank = myLbEntry ? (leaderboardData.indexOf(myLbEntry) + 1) : null;
+  document.getElementById('qsRank').textContent = weeklyRank ? '#' + weeklyRank : '—';
+  document.getElementById('qsTotalGames').textContent = serverStats?.totalGames ?? allGames.length;
+
+  const bestPS = serverStats?.bestPS ?? (allGames.length ? Math.max(...allGames.map(g => g.performance_score || 0)) : null);
+  document.getElementById('qsBestPS').textContent = bestPS ? bestPS.toFixed(1) : '—';
+
+  const badges = document.getElementById('profileBadges');
+  badges.innerHTML = `<span class="badge ${me.role === 'admin' ? 'admin' : ''}">${me.role}</span>`;
+  const totalForBadge = serverStats?.totalGames ?? allGames.length;
+  if (totalForBadge >= 10) badges.innerHTML += '<span class="badge">🎖 Veteran</span>';
+  if (bestPS && bestPS >= 90) badges.innerHTML += '<span class="badge" style="background:rgba(0,188,212,.1);border-color:rgba(0,188,212,.3);color:#00bcd4;">💎 Brilliant</span>';
+}
+
+// ── OVERVIEW STATS ────────────────────────────────────────────
+function renderOverviewStats() {
+  // Gunakan serverStats jika tersedia (lebih akurat, mencakup semua game)
+  const total  = serverStats?.totalGames ?? allGames.length;
+  const wins   = serverStats?.wins   ?? allGames.filter(g => g.result === 1).length;
+  const draws  = serverStats?.draws  ?? allGames.filter(g => g.result === 0.5).length;
+  const losses = serverStats?.losses ?? allGames.filter(g => g.result === 0).length;
+  const avgPS  = serverStats?.avgPS  ?? (allGames.length ? allGames.reduce((s,g)=>s+(g.performance_score||0),0)/allGames.length : null);
+  const avgAcc = serverStats?.avgAcc ?? null;
+  // Weekly points & rank dari weekly_scores (data live minggu ini)
+  const weeklyPts  = weeklyData?.total_points ?? null;
+  const weeklyRank = weeklyData ? (() => {
+    const myEntry = leaderboardData.find(u => u.username === me?.username);
+    return myEntry ? (leaderboardData.indexOf(myEntry) + 1) : null;
+  })() : null;
+
+  document.getElementById('statAvgPS').textContent  = avgPS  ? Number(avgPS).toFixed(1)  : '—';
+  document.getElementById('statAvgAcc').textContent = avgAcc ? Number(avgAcc).toFixed(1) + '%' : '—';
+  document.getElementById('statWinRate').textContent = total ? Math.round(wins/total*100) + '%' : '—';
+  document.getElementById('statTotalPts').textContent = weeklyPts != null ? Number(weeklyPts).toFixed(1) : '—';
+  const ptsSub = document.getElementById('statPtsSub');
+  if (ptsSub) ptsSub.textContent = weeklyRank ? `this week · rank #${weeklyRank}` : 'this week';
+
+  // WLD
+  document.getElementById('wldW').textContent = wins;
+  document.getElementById('wldD').textContent = draws;
+  document.getElementById('wldL').textContent = losses;
+  document.getElementById('wldWpct').textContent = total ? Math.round(wins/total*100)  + '%' : '0%';
+  document.getElementById('wldDpct').textContent = total ? Math.round(draws/total*100) + '%' : '0%';
+  document.getElementById('wldLpct').textContent = total ? Math.round(losses/total*100)+ '%' : '0%';
+
+  if (total > 0) {
+    const bar = document.getElementById('wldBar');
+    if (bar && bar.children.length >= 3) {
+      bar.children[0].style.width = (wins/total*100) + '%';
+      bar.children[1].style.width = (draws/total*100) + '%';
+      bar.children[2].style.width = (losses/total*100) + '%';
+    }
+  }
+
+  // Time control breakdown
+  const tcEl = document.getElementById('tcBreakdown');
+  const tcs = ['bullet','blitz','rapid'];
+  const tcLabels = { bullet:'⚡ Bullet', blitz:'🔥 Blitz', rapid:'⏱ Rapid' };
+  const tcGames = {};
+  tcs.forEach(tc => tcGames[tc] = allGames.filter(g => g.time_control === tc));
+  const hasTcData = tcs.some(tc => tcGames[tc].length > 0);
+  if (!hasTcData) { tcEl.innerHTML = '<div style="color:var(--text-3);font-size:13px;">No games yet</div>'; return; }
+  tcEl.innerHTML = tcs.filter(tc => tcGames[tc].length > 0).map(tc => {
+    const games = tcGames[tc];
+    const avg = games.reduce((s,g) => s+(g.performance_score||0),0) / games.length;
+    const pct = Math.round(games.length / total * 100);
+    return `<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:13px;font-weight:600;">${tcLabels[tc]}</span>
+        <span style="font-size:12px;color:var(--text-3);">${games.length} games · avg PS ${avg.toFixed(1)}</span>
+      </div>
+      <div class="stacked-bar" style="height:6px;">
+        <div class="seg" style="background:var(--accent);width:${pct}%;"></div>
+        <div class="seg" style="background:var(--border2);flex:1;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── GAME TABLE ────────────────────────────────────────────────
+function makeGamesTable(games, limit) {
+  if (!games.length) return `<div class="empty-state"><div class="es-icon">📋</div><div class="es-title">No games found</div></div>`;
+  const rows = (limit ? games.slice(0, limit) : games).map(g => {
+    const r = g.result === 1 ? 'win' : g.result === 0.5 ? 'draw' : 'loss';
+    const rl = r.charAt(0).toUpperCase() + r.slice(1);
+    const tc = { bullet:'⚡', blitz:'🔥', rapid:'⏱' }[g.time_control] || '⏱';
+    const qc = QUALITY_COLORS[g.quality_label] || '#94a3b8';
+    const date = new Date(g.played_at).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    return `<tr onclick="openAnalysis(${g.id})" title="Click to analyze">
+      <td><span class="result-pill ${r}">${rl}</span></td>
+      <td><span class="tc-pill">${tc} ${g.time_control}</span></td>
+      <td class="score-cell">${g.performance_score ?? '—'}</td>
+      <td class="acc-cell">${g.pure_accuracy ? g.pure_accuracy + '%' : '—'}</td>
+      <td><span style="display:inline-flex;align-items:center;"><span class="quality-dot" style="background:${qc}"></span>${g.quality_label || '—'}</span></td>
+      <td style="color:var(--text-3);font-size:12px;">${date}</td>
+    </tr>`;
+  }).join('');
+  return `<table class="games-table">
+    <thead><tr>
+      <th>Result</th><th>Time</th><th>PS</th><th>Accuracy</th><th>Quality</th><th>Date</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderRecentGames() {
+  const games = Array.isArray(allGames) ? allGames : [];
+  document.getElementById('recentGamesBody').innerHTML = makeGamesTable(games.slice(0,5), 5);
+}
+
+// ── HISTORY PAGE ──────────────────────────────────────────────
+let histPage = 1;
+const HIST_PER_PAGE = 15;
+let filteredGames = [];
+
+function filterGames() {
+  const tc = document.getElementById('filterTC').value;
+  const res = document.getElementById('filterResult').value;
+  filteredGames = allGames.filter(g => {
+    if (tc  && g.time_control !== tc) return false;
+    if (res !== '' && String(g.result) !== res) return false;
+    return true;
+  });
+  histPage = 1;
+  renderHistory();
+}
+
+function renderHistory() {
+  const total = filteredGames.length;
+  const totalPages = Math.ceil(total / HIST_PER_PAGE);
+  const pageGames  = filteredGames.slice((histPage-1)*HIST_PER_PAGE, histPage*HIST_PER_PAGE);
+
+  document.getElementById('historyBody').innerHTML = makeGamesTable(pageGames);
+
+  // Pagination
+  const pag = document.getElementById('historyPagination');
+  if (totalPages <= 1) { pag.innerHTML = ''; return; }
+  let html = `<button class="page-btn" ${histPage===1?'disabled':''} onclick="histPage--;renderHistory()">‹</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || Math.abs(i - histPage) <= 1) {
+      html += `<button class="page-btn ${i===histPage?'active':''}" onclick="histPage=${i};renderHistory()">${i}</button>`;
+    } else if (Math.abs(i - histPage) === 2) {
+      html += `<span style="padding:0 4px;color:var(--text-3);">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" ${histPage===totalPages?'disabled':''} onclick="histPage++;renderHistory()">›</button>`;
+  pag.innerHTML = html;
+}
+
+// ── STATS PAGE ────────────────────────────────────────────────
+function renderStatsPage() {
+  if (allGames.length < 1) return;
+
+  // By TC
+  const tcEl = document.getElementById('statsTC');
+  const tcs = ['bullet','blitz','rapid'];
+  const tcLabels = { bullet:'⚡ Bullet', blitz:'🔥 Blitz', rapid:'⏱ Rapid' };
+  const tcRows = tcs.map(tc => {
+    const g = allGames.filter(x => x.time_control === tc);
+    if (!g.length) return '';
+    const avg = g.reduce((s,x)=>s+(x.performance_score||0),0)/g.length;
+    const best = Math.max(...g.map(x=>x.performance_score||0));
+    const wr = Math.round(g.filter(x=>x.result===1).length/g.length*100);
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-weight:700;">${tcLabels[tc]}</span>
+        <span style="font-size:12px;color:var(--text-3);">${g.length} games</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+        <div><div style="font-size:18px;font-weight:700;color:var(--accent);">${avg.toFixed(1)}</div><div style="font-size:11px;color:var(--text-3);">Avg PS</div></div>
+        <div><div style="font-size:18px;font-weight:700;">${best.toFixed(1)}</div><div style="font-size:11px;color:var(--text-3);">Best PS</div></div>
+        <div><div style="font-size:18px;font-weight:700;color:var(--green);">${wr}%</div><div style="font-size:11px;color:var(--text-3);">Win rate</div></div>
+      </div>
+    </div>`;
+  }).filter(Boolean).join('');
+  tcEl.innerHTML = tcRows || '<div class="empty-state" style="padding:24px;"><div class="es-title">No data</div></div>';
+
+  // Quality distribution
+  const qEl = document.getElementById('statsQuality');
+  const qualities = ['Legendary','Brilliant','Excellent','Good','Average','Inaccurate','Poor'];
+  const qCounts = {};
+  qualities.forEach(q => qCounts[q] = allGames.filter(g => g.quality_label === q).length);
+  const maxQ = Math.max(...Object.values(qCounts));
+  qEl.innerHTML = qualities.filter(q => qCounts[q] > 0).map(q => {
+    const pct = maxQ ? Math.round(qCounts[q]/maxQ*100) : 0;
+    const color = QUALITY_COLORS[q] || '#94a3b8';
+    return `<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;">
+        <span style="color:${color};font-weight:600;">${q}</span>
+        <span style="color:var(--text-3);">${qCounts[q]}</span>
+      </div>
+      <div style="height:6px;background:var(--border2);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${color};border-radius:3px;transition:width .5s;"></div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="es-title">No data</div>';
+
+  // PS over time chart
+  renderPsChart();
+}
+
+function renderPsChart() {
+  const el = document.getElementById('psChart');
+  const data = allGames.slice(-20).reverse();
+  if (data.length < 3) return;
+  const scores = data.map(g => g.performance_score || 0);
+  const min = Math.min(...scores) - 5;
+  const max = Math.max(...scores) + 5;
+  const W = 300, H = 80;
+  const pts = scores.map((s, i) => ({
+    x: (i / (scores.length - 1)) * W,
+    y: H - ((s - min) / (max - min)) * H
+  }));
+  const linePts = pts.map((p, i) => `${i===0?'M':'L'}${p.x},${p.y}`).join(' ');
+  const fillPts = `${linePts} L${W},${H} L0,${H} Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;">
+    <defs>
+      <linearGradient id="psGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e94560" stop-opacity=".3"/>
+        <stop offset="100%" stop-color="#e94560" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${fillPts}" fill="url(#psGrad)"/>
+    <path d="${linePts}" fill="none" stroke="#e94560" stroke-width="1.5"/>
+    ${pts.map((p,i) => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#e94560" opacity=".8"/>`).join('')}
+  </svg>`;
+}
+
+// ── CHESS LOGIC ───────────────────────────────────────────────
+// Minimal FEN + position parsing for replay
+function fenToBoard(fen) {
+  const rows = fen.split(' ')[0].split('/');
+  const board = [];
+  for (const row of rows) {
+    const rank = [];
+    for (const ch of row) {
+      if (isNaN(ch)) rank.push(ch);
+      else for (let i = 0; i < parseInt(ch); i++) rank.push(null);
+    }
+    board.push(rank);
+  }
+  return board;
+}
+
+function renderBoardFromFen(fen, lastMoveFrom, lastMoveTo, flipped=false) {
+  // Pakai BteChess module — piece putih/hitam jelas
+  BteChess.renderBoardFromFen('amBoard', fen, {
+    lastFrom: lastMoveFrom,
+    lastTo:   lastMoveTo,
+    flipped:  flipped,
+    sqClass:  'msq',
+  });
+}
+
+// Apply UCI move to FEN — simplified, handles basic moves + promotions
+function applyMove(fenStr, uci) {
+  try {
+    const parts = fenStr.split(' ');
+    const board = fenToBoard(fenStr);
+    const fromSq = uci.slice(0,2);
+    const toSq   = uci.slice(2,4);
+    const promo  = uci[4];
+    const fromC  = fromSq.charCodeAt(0) - 97;
+    const fromR  = 8 - parseInt(fromSq[1]);
+    const toC    = toSq.charCodeAt(0) - 97;
+    const toR    = 8 - parseInt(toSq[1]);
+    let piece = board[fromR][fromC];
+    board[fromR][fromC] = null;
+    if (promo) piece = parts[1]==='w' ? promo.toUpperCase() : promo.toLowerCase();
+    board[toR][toC] = piece;
+    // Castling
+    if (piece==='K'&&fromSq==='e1') {
+      if (toSq==='g1'){board[7][7]=null;board[7][5]='R';}
+      if (toSq==='c1'){board[7][0]=null;board[7][3]='R';}
+    }
+    if (piece==='k'&&fromSq==='e8') {
+      if (toSq==='g8'){board[0][7]=null;board[0][5]='r';}
+      if (toSq==='c8'){board[0][0]=null;board[0][3]='r';}
+    }
+    // Rebuild FEN piece placement
+    const newRanks = board.map(row => {
+      let s = ''; let empty = 0;
+      for (const sq of row) {
+        if (sq) { if(empty){s+=empty;empty=0;} s+=sq; }
+        else empty++;
+      }
+      if (empty) s += empty;
+      return s;
+    });
+    const nextTurn = parts[1]==='w'?'b':'w';
+    return `${newRanks.join('/')} ${nextTurn} - - 0 1`;
+  } catch(e) { return fenStr; }
+}
+
+// ── ANALYSIS STATE ────────────────────────────────────────────
+const analysisState = {
+  game: null,
+  moves: [],
+  evals: [],
+  fens: [],
+  currentIdx: 0,
+};
+
+function classifyMove(cpLoss) {
+  if (cpLoss < 5)   return { label:'Best', cls:'best' };
+  if (cpLoss < 20)  return { label:'Excellent', cls:'excellent' };
+  if (cpLoss < 50)  return { label:'Good', cls:'good' };
+  if (cpLoss < 100) return { label:'Inaccuracy', cls:'inaccuracy' };
+  if (cpLoss < 200) return { label:'Mistake', cls:'mistake' };
+  return { label:'Blunder', cls:'blunder' };
+}
+
+function cpToAcc(cpLoss) { return Math.round(100 * Math.exp(-0.0035 * Math.abs(cpLoss)) * 10) / 10; }
+function formatCp(cp)    { return (cp > 0 ? '+' : '') + (cp/100).toFixed(2); }
+
+async function openAnalysis(gameId) {
+  // Ambil detail game (termasuk moves & evals) dari API
+  const { ok, data } = await apiFetch('/api/user/games/' + gameId);
+  if (!ok || !data) { showToast('Failed to load game', 'error'); return; }
+  const game = data;
+  analysisState.game = game;
+  analysisState.flipped = (game.player_color === 'black'); // flip board jika player dapat hitam
+  // Build FEN positions from moves
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const moves = game.moves || [];
+  const evals = game.evals || [];
+  analysisState.moves = moves;
+  analysisState.evals = evals;
+  analysisState.fens  = [START];
+  let fen = START;
+  for (const m of moves) {
+    fen = applyMove(fen, m);
+    analysisState.fens.push(fen);
+  }
+  analysisState.currentIdx = 0;
+
+  // Header
+  const r = game.result===1?'Win':game.result===0.5?'Draw':'Loss';
+  const rColor = game.result===1?'var(--green)':game.result===0.5?'var(--amber)':'var(--red)';
+  document.getElementById('amTitle').textContent = `Analysis — ${game.time_control} · ${new Date(game.played_at).toLocaleDateString()}`;
+  document.getElementById('amHeaderBadges').innerHTML =
+    `<span class="result-pill ${r.toLowerCase()}" style="font-size:12px;">${r}</span>` +
+    `<span class="tc-pill" style="font-size:11px;">${game.time_control}</span>`;
+
+  // Summary stats
+  document.getElementById('amPS').textContent   = game.performance_score ?? '—';
+  document.getElementById('amAcc').textContent  = game.pure_accuracy ? game.pure_accuracy + '%' : '—';
+  document.getElementById('amBook').textContent = game.book_moves ?? '—';
+  const qc = QUALITY_COLORS[game.quality_label] || '#94a3b8';
+  document.getElementById('amQuality').style.color = qc;
+  document.getElementById('amQuality').textContent = game.quality_label || '—';
+
+  // Move classifications
+  let best=0, good=0, inaccuracy=0, mistake=0, blunder=0;
+  const accs = [];
+  evals.forEach((e, i) => {
+    if (i < BOOK_MOVE_LIMIT) return;
+    const cpLoss = Math.max(0, e.before - e.after);
+    const cl = classifyMove(cpLoss);
+    if (cl.cls==='best') best++;
+    else if (cl.cls==='excellent'||cl.cls==='good') good++;
+    else if (cl.cls==='inaccuracy') inaccuracy++;
+    else if (cl.cls==='mistake') mistake++;
+    else blunder++;
+    accs.push(cpToAcc(cpLoss));
+  });
+  document.getElementById('mcBest').textContent = best;
+  document.getElementById('mcGood').textContent = good;
+  document.getElementById('mcInaccuracy').textContent = inaccuracy;
+  document.getElementById('mcMistake').textContent = mistake;
+  document.getElementById('mcBlunder').textContent = blunder;
+  document.getElementById('mcBook').textContent = Math.min(evals.length, BOOK_MOVE_LIMIT);
+
+  // Accuracy chart
+  drawAccChart(accs);
+
+  // Move list
+  renderMoveList();
+  // Board
+  gotoMove(0);
+
+  document.getElementById('analysisOverlay').classList.add('open');
+}
+
+function closeAnalysis() {
+  document.getElementById('analysisOverlay').classList.remove('open');
+}
+
+function renderMoveList() {
+  const { moves, evals } = analysisState;
+  let html = '';
+  for (let i = 0; i < moves.length; i += 2) {
+    const mn = Math.floor(i/2) + 1;
+    const wm = moves[i],   wd = evals[i];
+    const bm = moves[i+1], bd = evals[i+1];
+    const wClass = getMoveCls(i, wd);
+    const bClass = getMoveCls(i+1, bd);
+    html += `<div class="move-pair">
+      <div class="move-num">${mn}.</div>
+      <button class="move-btn ${wClass}" onclick="gotoMove(${i+1})" id="mvbtn-${i+1}">${toSan(wm)}</button>
+      ${bm ? `<button class="move-btn ${bClass}" onclick="gotoMove(${i+2})" id="mvbtn-${i+2}">${toSan(bm)}</button>` : ''}
+    </div>`;
+  }
+  document.getElementById('amMoveList').innerHTML = html || '<div style="color:var(--text-3);font-size:13px;padding:8px;">No moves</div>';
+}
+
+function getMoveCls(i, evalData) {
+  if (i < BOOK_MOVE_LIMIT || !evalData) return '';
+  const cpLoss = Math.max(0, evalData.before - evalData.after);
+  const cl = classifyMove(cpLoss);
+  if (cl.cls === 'blunder')    return 'blunder';
+  if (cl.cls === 'mistake')    return 'mistake';
+  if (cl.cls === 'best' || cl.cls === 'excellent') return 'best';
+  return '';
+}
+
+// Very simplified SAN converter (UCI → human readable)
+function toSan(uci) {
+  if (!uci) return '';
+  const to = uci.slice(2,4);
+  const promo = uci[4] ? '=' + uci[4].toUpperCase() : '';
+  return to + promo;
+}
+
+function gotoMove(idx) {
+  analysisState.currentIdx = Math.max(0, Math.min(idx, analysisState.moves.length));
+  const i = analysisState.currentIdx;
+  const fen = analysisState.fens[i];
+  const lastFrom = i > 0 ? analysisState.moves[i-1].slice(0,2) : null;
+  const lastTo   = i > 0 ? analysisState.moves[i-1].slice(2,4) : null;
+  renderBoardFromFen(fen, lastFrom, lastTo, analysisState.flipped||false);
+
+  // Update move buttons
+  document.querySelectorAll('.move-btn').forEach(b => b.classList.remove('active'));
+  if (i > 0) {
+    const btn = document.getElementById('mvbtn-' + i);
+    if (btn) { btn.classList.add('active'); btn.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+  }
+
+  // Eval bar
+  const evalData = analysisState.evals[i-1];
+  if (evalData) {
+    const cp = evalData.after ?? 0;
+    updateEvalBar(cp);
+  } else {
+    updateEvalBar(0);
+  }
+
+  // Move info
+  const total = analysisState.moves.length;
+  document.getElementById('amMoveLabel').textContent = `${i} / ${total}`;
+
+  if (i > 0 && evalData) {
+    const cpLoss = Math.max(0, evalData.before - evalData.after);
+    const cl = classifyMove(cpLoss);
+    const acc = cpToAcc(cpLoss);
+    const isBook = (i - 1) < BOOK_MOVE_LIMIT;
+
+    const clBox = document.getElementById('amClassification');
+    clBox.className = 'classification ' + (isBook ? 'good' : cl.cls);
+    clBox.innerHTML = `<div class="classification-label">${isBook ? '📖 Book Move' : cl.label}</div>
+      <div class="classification-cp">CP loss: ${cpLoss} · Accuracy: ${acc}%</div>`;
+
+    document.getElementById('miMove').textContent = analysisState.moves[i-1] || '—';
+    document.getElementById('miEvalBefore').textContent = formatCp(evalData.before);
+    document.getElementById('miEvalAfter').textContent  = formatCp(evalData.after);
+    document.getElementById('miCpLoss').textContent  = cpLoss + ' cp';
+    document.getElementById('miMoveAcc').textContent = acc + '%';
+  } else {
+    document.getElementById('amClassification').className = 'classification good';
+    document.getElementById('amClassification').innerHTML = `<div class="classification-label">${i === 0 ? '📋 Start position' : 'Select a move'}</div><div class="classification-cp"></div>`;
+    ['miMove','miEvalBefore','miEvalAfter','miCpLoss','miMoveAcc'].forEach(id => {
+      document.getElementById(id).textContent = '—';
+    });
+  }
+
+  // Ctrl buttons
+  document.getElementById('ctrlFirst').disabled = i === 0;
+  document.getElementById('ctrlPrev').disabled  = i === 0;
+  document.getElementById('ctrlNext').disabled  = i >= total;
+  document.getElementById('ctrlLast').disabled  = i >= total;
+}
+
+function prevMove() { gotoMove(analysisState.currentIdx - 1); }
+function nextMove() { gotoMove(analysisState.currentIdx + 1); }
+
+function updateEvalBar(cp) {
+  const clamped = Math.max(-800, Math.min(800, cp));
+  const blackPct = Math.round((1 - (clamped + 800) / 1600) * 100);
+  document.getElementById('evalBlack').style.height = blackPct + '%';
+  const sign = cp > 0 ? '+' : '';
+  document.getElementById('evalText').textContent = sign + (cp/100).toFixed(1);
+}
+
+function drawAccChart(accs) {
+  const svg = document.getElementById('accChartSvg');
+  if (!accs.length) return;
+  const W = 300, H = 80, pad = 4;
+  const pts = accs.map((a,i) => ({
+    x: pad + (i / Math.max(accs.length-1,1)) * (W - 2*pad),
+    y: pad + (1 - a/100) * (H - 2*pad)
+  }));
+  const line = pts.map((p,i)=>`${i===0?'M':'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const fill = `${line} L${pts[pts.length-1].x},${H} L${pts[0].x},${H} Z`;
+  document.getElementById('accChartFill').setAttribute('d', fill);
+  document.getElementById('accChartLine').setAttribute('d', line);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('analysisOverlay').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft')  prevMove();
+  if (e.key === 'ArrowRight') nextMove();
+  if (e.key === 'Escape')     closeAnalysis();
+});
+
+// Close on overlay click
+document.getElementById('analysisOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('analysisOverlay')) closeAnalysis();
+});
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── MOBILE TABS ───────────────────────────────────────────────
+function setMobileTab(el) {
+  document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function checkMobile() {
+  const isMobile = window.innerWidth <= 680;
+  document.getElementById('mobileTabs').style.display = isMobile ? 'flex' : 'none';
+}
+window.addEventListener('resize', checkMobile);
+checkMobile();
+
+// ── INIT ──────────────────────────────────────────────────────
+filteredGames = allGames;
+applyDashLang();
+initDashboard();
+loadAdsDashboard();
+
+// ── Real-time leaderboard update via Socket.io ─────────────────
+(function() {
+  try {
+    const sock = io({ auth: { token: token || '' } });
+    sock.on('leaderboard_update', data => {
+      leaderboardData = Array.isArray(data) ? data : [];
+      // Update weekly rank display
+      if (me) {
+        const myEntry = leaderboardData.find(u => u.username === me.username);
+        const rank = myEntry ? (leaderboardData.indexOf(myEntry) + 1) : null;
+        const rankEl = document.getElementById('qsRank');
+        if (rankEl) rankEl.textContent = rank ? '#' + rank : '—';
+      }
+    });
+    // Handle force logout dari server (user di-ban atau dihapus admin)
+    sock.on('force_logout', ({ userId } = {}) => {
+      if (me && me.id === userId) {
+        localStorage.removeItem('chess_token');
+        window.location.href = '/index.html';
+      }
+    });
+  } catch(e) {}
+})();
+</script>
+
+<div id="ad-anchor-wrap-dash"><div class="ad-anchor-dash">📢 AdSense Anchor — Sticky Footer</div></div>
+
+<footer style="border-top:1px solid var(--border);padding:24px;margin-top:40px;">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-3);">
+    <span>© 2025 BTE – Beat The Engine</span>
+    <div style="display:flex;gap:20px;">
+      <a href="/about.html" style="color:var(--text-3);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">About</a>
+      <a href="/privacy-policy.html" style="color:var(--text-3);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">Privacy</a>
+      <a href="/terms-of-service.html" style="color:var(--text-3);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">Terms</a>
+    </div>
+  </div>
+</footer>
+<script>
+// Dashboard i18n init
+(function(){
+  function buildDashToggle() {
+    var l = _dashLang || _detectDashLang();
+    return '<div class="lang-toggle" style="display:flex;margin-right:8px;">' +
+      '<button class="lang-btn' + (l==='en' ? ' active' : '') + '" data-lang-btn="en" onclick="setDashLang(&apos;en&apos;)" style="padding:3px 10px;border-radius:6px 0 0 6px;border:1px solid var(--border2);background:transparent;color:var(--text-2);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;">EN</button>' +
+      '<button class="lang-btn' + (l==='id' ? ' active' : '') + '" data-lang-btn="id" onclick="setDashLang(&apos;id&apos;)" style="padding:3px 10px;border-radius:0 6px 6px 0;border:1px solid var(--border2);border-left:none;background:transparent;color:var(--text-2);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;">ID</button>' +
+      '</div>';
+  }
+  function injectDashToggle() {
+    var c = document.getElementById("langToggleContainer");
+    if (!c) {
+      c = document.createElement("div");
+      c.id = "langToggleContainer";
+      var nav = document.querySelector(".nav-inner");
+      if (nav) nav.insertBefore(c, nav.lastElementChild);
+    }
+    c.innerHTML = buildDashToggle();
+  }
+  document.addEventListener("DOMContentLoaded", injectDashToggle);
+  // Also update toggle active state when lang changes
+  document.addEventListener("langchange", function(e) {
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.langBtn === (e.detail && e.detail.lang));
+    });
+  });
+})();
+</script>
+</body>
+</html>

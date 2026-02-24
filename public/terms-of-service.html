@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Service – BTE · Beat The Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/i18n.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e14;--surface:#13161f;--surface2:#1a1e2a;--border:#252836;--border2:#2e3347;--accent:#e94560;--accent-dim:rgba(233,69,96,.15);--text:#e8eaf0;--text-2:#8b92a8;--text-3:#52586e}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,14,20,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+.bte-red{color:var(--accent)}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:14px;padding:8px 18px;cursor:pointer;transition:all .18s ease;text-decoration:none}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid transparent}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-primary:hover{filter:brightness(1.12)}
+.page-hero{max-width:1100px;margin:0 auto;padding:64px 24px 48px;border-bottom:1px solid var(--border)}
+.page-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-dim);border:1px solid rgba(233,69,96,.3);padding:5px 12px;border-radius:20px;margin-bottom:20px}
+.page-hero h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+.page-hero p{font-size:15px;color:var(--text-2);line-height:1.65;max-width:560px}
+.last-updated{margin-top:16px;font-size:12px;color:var(--text-3);font-family:'DM Mono',monospace}
+.content-wrap{max-width:1100px;margin:0 auto;padding:56px 24px 80px;display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:80px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.toc-title{font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-list{list-style:none}
+.toc-list li{margin-bottom:4px}
+.toc-list a{display:block;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--text-2);text-decoration:none;transition:all .15s}
+.toc-list a:hover{background:var(--surface2);color:var(--text)}
+.toc-list a.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
+.policy-content{min-width:0}
+.policy-section{margin-bottom:48px;scroll-margin-top:84px}
+.section-num{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:10px}
+.policy-section h2{font-size:22px;font-weight:700;margin-bottom:16px;letter-spacing:-.01em}
+.policy-section p{font-size:15px;color:var(--text-2);line-height:1.75;margin-bottom:14px}
+.policy-section p:last-child{margin-bottom:0}
+.policy-section ul{list-style:none;margin:14px 0}
+.policy-section ul li{font-size:15px;color:var(--text-2);line-height:1.65;padding:6px 0 6px 20px;position:relative}
+.policy-section ul li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:13px}
+.info-card{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px 20px;margin:16px 0;display:flex;gap:12px;align-items:flex-start}
+.info-card p{margin-bottom:0;font-size:14px}
+.warning-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:16px 20px;margin:16px 0}
+.warning-box p{font-size:14px;color:var(--text);margin-bottom:0}
+.danger-box{background:var(--accent-dim);border:1px solid rgba(233,69,96,.3);border-radius:12px;padding:16px 20px;margin:16px 0}
+.danger-box p{font-size:14px;color:var(--text);margin-bottom:0}
+footer{border-top:1px solid var(--border);padding:32px 24px}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{color:var(--text-3);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+/* Auth Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:360px}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.modal p.sub{font-size:13px;color:var(--text-2);margin-bottom:20px}
+.modal label{font-size:12px;color:var(--text-2);font-weight:600;display:block;margin-bottom:6px}
+.modal input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;font-family:inherit;outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--accent)}
+.modal-err{font-size:13px;color:#f87171;margin-bottom:10px;display:none}
+.modal-footer-row{display:flex;gap:8px;margin-top:4px}
+.modal-footer-row .btn{flex:1;justify-content:center}
+.modal-link{font-size:13px;color:var(--text-2);text-align:center;margin-top:12px}
+.modal-link a{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none}
+@media(max-width:768px){.content-wrap{grid-template-columns:1fr}.toc{position:static}}
+
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/index.html" class="nav-logo"><span>⚔️</span><span><span class="bte-red">BTE</span> – Beat The Engine</span></a>
+    <div class="nav-links">
+      <a href="/index.html" class="btn btn-ghost">Home</a>
+      <button class="btn btn-primary" onclick="goPlay()">Play Now</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h3>Sign in to Play</h3>
+    <p class="sub">You need an account to play BTE – Beat The Engine.</p>
+    <div class="modal-err" id="loginErr"></div>
+    <label>Username</label>
+    <input id="loginUser" type="text" placeholder="Your username" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="modal-footer-row">
+      <button class="btn btn-ghost" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-primary" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="modal-link">Don't have an account? <a onclick="window.location='/index.html'">Register on homepage</a></div>
+  </div>
+</div>
+
+<div class="page-hero">
+  <div class="page-eyebrow">⚖️ Legal</div>
+  <h1>Terms of Service</h1>
+  <p>By using BTE – Beat The Engine, you agree to these terms. They define the rules of our platform and your rights as a user.</p>
+  <div class="last-updated" id="page-meta">Last updated: January 1, 2025 · Version 1.1</div>
+</div>
+
+<div class="content-wrap">
+  <aside>
+    <nav class="toc">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#s1" class="active">1. Acceptance of Terms</a></li>
+        <li><a href="#s2">2. Eligibility</a></li>
+        <li><a href="#s3">3. Account Rules</a></li>
+        <li><a href="#s4">4. Fair Play &amp; Anti-Cheat</a></li>
+        <li><a href="#s5">5. Prohibited Conduct</a></li>
+        <li><a href="#s6">6. Intellectual Property</a></li>
+        <li><a href="#s7">7. Disclaimers</a></li>
+        <li><a href="#s8">8. Limitation of Liability</a></li>
+        <li><a href="#s9">9. Termination</a></li>
+        <li><a href="#s10">10. Governing Law</a></li>
+        <li><a href="#s11">11. Changes to Terms</a></li>
+        <li><a href="#s12">12. Contact</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <article class="policy-content">
+
+    <div class="policy-section" id="s1">
+      <div class="section-num">Section 01</div>
+      <h2>Acceptance of Terms</h2>
+      <p>Welcome to BTE – Beat The Engine. By accessing or using our platform — including the website, game interface, leaderboard, or any related services — you agree to be bound by these Terms of Service.</p>
+      <p>If you do not agree to these Terms, please do not use BTE. Your continued use of the platform following any changes constitutes your acceptance of those changes.</p>
+    </div>
+
+    <div class="policy-section" id="s2">
+      <div class="section-num">Section 02</div>
+      <h2>Eligibility</h2>
+      <p>You must be at least 13 years of age to create an account and use BTE. If you are between 13 and 18, you represent that you have permission from a parent or guardian.</p>
+      <ul>
+        <li>You are at least 13 years old</li>
+        <li>You have not been previously banned from BTE</li>
+        <li>You will use the platform in compliance with all applicable laws in your jurisdiction</li>
+      </ul>
+    </div>
+
+    <div class="policy-section" id="s3">
+      <div class="section-num">Section 03</div>
+      <h2>Account Rules</h2>
+      <p>When you create an account on BTE, you are responsible for maintaining its security and all activity that occurs under it. You agree to:</p>
+      <ul>
+        <li>Provide accurate and truthful information during registration</li>
+        <li>Keep your password secure and not share it with others</li>
+        <li>Notify us immediately if you suspect unauthorized access to your account</li>
+        <li>Maintain only one account per person — multiple accounts to evade bans are prohibited</li>
+        <li>Choose a username that is not offensive, impersonating, or misleading</li>
+      </ul>
+    </div>
+
+    <div class="policy-section" id="s4">
+      <div class="section-num">Section 04</div>
+      <h2>Fair Play &amp; Anti-Cheat</h2>
+      <p>BTE – Beat The Engine is a competitive platform built on fair play. All games against Stockfish must be played by you, without assistance from external engines, software, or other players.</p>
+      <p>Our platform monitors for the following flags:</p>
+      <ul>
+        <li><strong style="color:var(--text)">HIGH_PS</strong> — Performance Scores above 95% trigger review</li>
+        <li><strong style="color:var(--text)">INSTANT_MOVES</strong> — Average move times below 150ms, indicating automated play</li>
+        <li><strong style="color:var(--text)">INHUMAN_TIMING</strong> — Average move times below 300ms with suspiciously low variance</li>
+        <li><strong style="color:var(--text)">TAB_SWITCH</strong> — Switching browser tabs during a game</li>
+      </ul>
+      <div class="warning-box"><p>⚡ <strong>Flagged games</strong> are reviewed by our admin team. Confirmed cheating results in a permanent ban and removal from all leaderboards.</p></div>
+    </div>
+
+    <div class="policy-section" id="s5">
+      <div class="section-num">Section 05</div>
+      <h2>Prohibited Conduct</h2>
+      <p>You agree not to engage in any of the following:</p>
+      <ul>
+        <li>Using external engines, bots, or automated tools to assist in gameplay</li>
+        <li>Creating multiple accounts to manipulate the leaderboard or evade bans</li>
+        <li>Attempting to reverse-engineer, hack, or exploit the platform or its API</li>
+        <li>Submitting manipulated or fabricated centipawn evaluation data to the server</li>
+        <li>Harassing, threatening, or abusing other users</li>
+        <li>Attempting to overload our servers through denial-of-service attacks</li>
+        <li>Impersonating BTE staff, other users, or any real persons</li>
+      </ul>
+      <div class="danger-box"><p>Violations may result in immediate account termination without warning.</p></div>
+    </div>
+
+    <div class="policy-section" id="s6">
+      <div class="section-num">Section 06</div>
+      <h2>Intellectual Property</h2>
+      <p>All content on BTE — including the design, source code, graphics, articles, and scoring algorithms — is the property of BTE and protected by applicable copyright laws. You may not copy, reproduce, or redistribute our platform's content without written permission.</p>
+      <p>The Stockfish engine is open-source software licensed under the GNU GPL. Your use of BTE does not grant you any additional rights over Stockfish beyond its original license.</p>
+    </div>
+
+    <div class="policy-section" id="s7">
+      <div class="section-num">Section 07</div>
+      <h2>Disclaimers</h2>
+      <p>BTE – Beat The Engine is provided on an <strong style="color:var(--text)">"as is" and "as available"</strong> basis without warranties of any kind.</p>
+      <ul>
+        <li>We do not guarantee that the platform will be error-free or uninterrupted</li>
+        <li>Performance Scores are provided for self-improvement and entertainment — not certified assessments of playing strength</li>
+        <li>Leaderboard rankings are subject to resets or corrections at our discretion</li>
+      </ul>
+    </div>
+
+    <div class="policy-section" id="s8">
+      <div class="section-num">Section 08</div>
+      <h2>Limitation of Liability</h2>
+      <p>To the fullest extent permitted by applicable law, BTE and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform.</p>
+      <p>Our total liability to you for any claim shall not exceed the amount you paid to us in the past 12 months (which, as BTE is currently free to use, is zero).</p>
+    </div>
+
+    <div class="policy-section" id="s9">
+      <div class="section-num">Section 09</div>
+      <h2>Termination</h2>
+      <ul>
+        <li><strong style="color:var(--text)">You</strong> can delete your account at any time by contacting <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e695939696899492a684838792928e838388818f8883c88181">[email&#160;protected]</a></li>
+        <li><strong style="color:var(--text)">We</strong> may suspend or permanently ban your account if you violate these Terms or engage in cheating</li>
+      </ul>
+      <p>Upon termination, your right to use BTE ceases immediately.</p>
+    </div>
+
+    <div class="policy-section" id="s10">
+      <div class="section-num">Section 10</div>
+      <h2>Governing Law</h2>
+      <p>These Terms shall be governed by and construed in accordance with applicable laws. Any disputes shall be resolved through good-faith negotiation first. If unresolved, disputes shall be submitted to binding arbitration or the appropriate courts.</p>
+    </div>
+
+    <div class="policy-section" id="s11">
+      <div class="section-num">Section 11</div>
+      <h2>Changes to Terms</h2>
+      <p>We reserve the right to modify these Terms at any time. When we make material changes, we will update the "Last updated" date and notify registered users via email at least 14 days before the changes take effect.</p>
+    </div>
+
+    <div class="policy-section" id="s12">
+      <div class="section-num">Section 12</div>
+      <h2>Contact</h2>
+      <div class="info-card"><span>📬</span><p>
+        <strong style="color:var(--text)">General Support:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="493a3c3939263b3d092b2c283d3d212c2c272e20272c672e2e">[email&#160;protected]</a><br>
+        <strong style="color:var(--text)">Legal &amp; Terms:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fc90999b9d90bc9e999d8888949999929b959299d29b9b">[email&#160;protected]</a><br>
+        <strong style="color:var(--text)">Security Reports:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2655434553544f525f6644434752524e434348414f4843084141">[email&#160;protected]</a><br>
+        <strong style="color:var(--text)">Response time:</strong> 3–5 business days
+      </p></div>
+    </div>
+
+  </article>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2025 BTE – Beat The Engine · All rights reserved</span>
+    <div class="footer-links">
+      <a href="/privacy-policy.html">Privacy</a>
+      <a href="/terms-of-service.html">Terms</a>
+      <a href="/about.html">About</a>
+      <a href="/index.html">Home</a>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── AUTH GUARD untuk Play Now ────────────────────────────────
+const token = localStorage.getItem('chess_token');
+
+function goPlay() {
+  if (token) {
+    window.location.href = '/game.html';
+  } else {
+    document.getElementById('loginOverlay').classList.add('open');
+  }
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('open');
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+document.getElementById('loginOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLogin();
+});
+
+document.getElementById('loginPass').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+
+  if (!u || !p) {
+    errEl.textContent = 'Username and password are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      errEl.textContent = data.error || 'Login failed. Please try again.';
+      errEl.style.display = 'block';
+      return;
+    }
+    localStorage.setItem('chess_token', data.token);
+    window.location.href = '/game.html';
+  } catch(e) {
+    errEl.textContent = 'Connection error. Please try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+// ── TOC scroll observer ───────────────────────────────────────
+const sections = document.querySelectorAll('.policy-section');
+const tocLinks = document.querySelectorAll('.toc-list a');
+new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-80px 0px -60% 0px' }).observe && sections
+<script>
+// ── i18n for static page ──────────────────────────────────────
+(function(){
+  if (typeof I18n === 'undefined') return;
+
+  function getLang() {
+    return localStorage.getItem('chess_lang') ||
+           localStorage.getItem('lang') ||
+           I18n.detectLang();
+  }
+
+  function buildToggle(lang) {
+    return '<div class="lang-toggle" style="display:inline-flex;margin-right:8px;vertical-align:middle;">' +
+      '<button data-lang-btn="en" onclick="staticSetLang('en')" style="padding:3px 10px;border-radius:6px 0 0 6px;border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='en'?'#e94560':'transparent') + ';color:' + (lang==='en'?'#fff':'rgba(255,255,255,.5)') + '">EN</button>' +
+      '<button data-lang-btn="id" onclick="staticSetLang('id')" style="padding:3px 10px;border-radius:0 6px 6px 0;border:1px solid rgba(255,255,255,.15);border-left:none;font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='id'?'#e94560':'transparent') + ';color:' + (lang==='id'?'#fff':'rgba(255,255,255,.5)') + '">ID</button>' +
+      '</div>';
+  }
+
+  function injectToggle() {
+    var lang = getLang();
+    var c = document.getElementById('staticLangToggle');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'staticLangToggle';
+      // Insert before first link in nav-links
+      var navLinks = document.querySelector('.nav-links');
+      if (navLinks) navLinks.insertBefore(c, navLinks.firstChild);
+      else {
+        var navInner = document.querySelector('.nav-inner');
+        if (navInner) navInner.appendChild(c);
+      }
+    }
+    c.innerHTML = buildToggle(lang);
+  }
+
+  window.staticSetLang = function(l) {
+    localStorage.setItem('chess_lang', l);
+    localStorage.setItem('lang', l);
+    I18n.setLang(l);
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    // update html lang attr
+    document.documentElement.lang = l;
+  };
+
+  // Init
+  var initLang = getLang();
+  I18n.setLang(initLang);
+  document.documentElement.lang = initLang;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      injectToggle();
+      I18n.applyDataAttrs(document.body);
+    });
+  } else {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+  }
+
+  document.addEventListener('langchange', function(e) {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    document.documentElement.lang = e.detail && e.detail.lang;
+  });
+})();
+</script>

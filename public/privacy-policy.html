@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy – BTE · Beat The Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/i18n.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e14;--surface:#13161f;--surface2:#1a1e2a;--border:#252836;--border2:#2e3347;--accent:#e94560;--accent-dim:rgba(233,69,96,.15);--text:#e8eaf0;--text-2:#8b92a8;--text-3:#52586e}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,14,20,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+.bte-red{color:var(--accent)}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:14px;padding:8px 18px;cursor:pointer;transition:all .18s ease;text-decoration:none}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid transparent}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-primary:hover{filter:brightness(1.12)}
+.page-hero{max-width:1100px;margin:0 auto;padding:64px 24px 48px;border-bottom:1px solid var(--border)}
+.page-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-dim);border:1px solid rgba(233,69,96,.3);padding:5px 12px;border-radius:20px;margin-bottom:20px}
+.page-hero h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+.page-hero p{font-size:15px;color:var(--text-2);line-height:1.65;max-width:560px}
+.last-updated{margin-top:16px;font-size:12px;color:var(--text-3);font-family:'DM Mono',monospace}
+.content-wrap{max-width:1100px;margin:0 auto;padding:56px 24px 80px;display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:80px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.toc-title{font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-list{list-style:none}
+.toc-list li{margin-bottom:4px}
+.toc-list a{display:block;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--text-2);text-decoration:none;transition:all .15s}
+.toc-list a:hover{background:var(--surface2);color:var(--text)}
+.toc-list a.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
+.policy-content{min-width:0}
+.policy-section{margin-bottom:48px;scroll-margin-top:84px}
+.section-num{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:10px}
+.policy-section h2{font-size:22px;font-weight:700;margin-bottom:16px;letter-spacing:-.01em}
+.policy-section p{font-size:15px;color:var(--text-2);line-height:1.75;margin-bottom:14px}
+.policy-section p:last-child{margin-bottom:0}
+.policy-section ul{list-style:none;margin:14px 0}
+.policy-section ul li{font-size:15px;color:var(--text-2);line-height:1.65;padding:6px 0 6px 20px;position:relative}
+.policy-section ul li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:13px}
+.info-card{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px 20px;margin:16px 0;display:flex;gap:12px;align-items:flex-start}
+.info-card p{margin-bottom:0;font-size:14px}
+footer{border-top:1px solid var(--border);padding:32px 24px}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{color:var(--text-3);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+/* Auth Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:360px}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.modal p.sub{font-size:13px;color:var(--text-2);margin-bottom:20px}
+.modal label{font-size:12px;color:var(--text-2);font-weight:600;display:block;margin-bottom:6px}
+.modal input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;font-family:inherit;outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--accent)}
+.modal-err{font-size:13px;color:#f87171;margin-bottom:10px;display:none}
+.modal-footer-row{display:flex;gap:8px;margin-top:4px}
+.modal-footer-row .btn{flex:1;justify-content:center}
+.modal-link{font-size:13px;color:var(--text-2);text-align:center;margin-top:12px}
+.modal-link a{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none}
+.btn-full{width:100%;justify-content:center}
+@media(max-width:768px){.content-wrap{grid-template-columns:1fr}.toc{position:static}}
+
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/index.html" class="nav-logo"><span>⚔️</span><span><span class="bte-red">BTE</span> – Beat The Engine</span></a>
+    <div class="nav-links">
+      <a href="/index.html" class="btn btn-ghost">Home</a>
+      <button class="btn btn-primary" onclick="goPlay()">Play Now</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h3>Sign in to Play</h3>
+    <p class="sub">You need an account to play BTE – Beat The Engine.</p>
+    <div class="modal-err" id="loginErr"></div>
+    <label>Username</label>
+    <input id="loginUser" type="text" placeholder="Your username" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="modal-footer-row">
+      <button class="btn btn-ghost" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-primary" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="modal-link">Don't have an account? <a onclick="window.location='/index.html'">Register on homepage</a></div>
+  </div>
+</div>
+
+<div class="page-hero">
+  <div class="page-eyebrow">📄 Legal</div>
+  <h1>Privacy Policy</h1>
+  <p>We believe your privacy matters. This policy explains what data we collect, how we use it, and the choices you have.</p>
+  <div class="last-updated" id="page-meta">Last updated: January 1, 2025 · Version 1.1</div>
+</div>
+
+<div class="content-wrap">
+  <aside>
+    <nav class="toc">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#s1" class="active">1. Information We Collect</a></li>
+        <li><a href="#s2">2. How We Use Your Data</a></li>
+        <li><a href="#s3">3. Data Sharing</a></li>
+        <li><a href="#s4">4. Cookies &amp; Tracking</a></li>
+        <li><a href="#s5">5. Data Retention</a></li>
+        <li><a href="#s6">6. Your Rights</a></li>
+        <li><a href="#s7">7. Children's Privacy</a></li>
+        <li><a href="#s8">8. Security</a></li>
+        <li><a href="#s9">9. Changes to Policy</a></li>
+        <li><a href="#s10">10. Contact Us</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <article class="policy-content" id="policyContent">
+
+    <div class="policy-section" id="s1">
+      <div class="section-num">Section 01</div>
+      <h2>Information We Collect</h2>
+      <p>When you create an account or use BTE – Beat The Engine, we collect limited information necessary to provide our services.</p>
+      <p><strong style="color:var(--text)">Account Information</strong> — When you register, we collect your username, email address, and a hashed version of your password. We never store your password in plain text.</p>
+      <p><strong style="color:var(--text)">Game Data</strong> — To calculate your Performance Score, we record game results, move timing data, time controls used, and centipawn evaluation data submitted after each game.</p>
+      <p><strong style="color:var(--text)">Technical Data</strong> — We automatically collect your IP address (for rate limiting and security), browser type, and general device information.</p>
+      <div class="info-card"><span>🔒</span><p><strong style="color:var(--text)">We do not collect</strong> your real name, phone number, payment information, or any personally sensitive data beyond what is listed above.</p></div>
+    </div>
+
+    <div class="policy-section" id="s2">
+      <div class="section-num">Section 02</div>
+      <h2>How We Use Your Data</h2>
+      <p>Your data is used exclusively to operate and improve BTE. Specifically, we use it to:</p>
+      <ul>
+        <li>Create and manage your account and authenticate sessions via JWT tokens</li>
+        <li>Calculate your Performance Score and populate the weekly leaderboard</li>
+        <li>Detect and flag potential anomalies to ensure fair competition</li>
+        <li>Send transactional emails such as password reset links</li>
+        <li>Apply rate limiting to protect the platform from abuse</li>
+        <li>Analyze aggregated, anonymized usage trends to improve the platform</li>
+      </ul>
+      <p>We do not sell your data, use it for targeted advertising, or share it with third parties for marketing purposes.</p>
+    </div>
+
+    <div class="policy-section" id="s3">
+      <div class="section-num">Section 03</div>
+      <h2>Data Sharing</h2>
+      <p>BTE – Beat The Engine does not sell, rent, or trade your personal information. We may share data only in the following limited circumstances:</p>
+      <ul>
+        <li><strong style="color:var(--text)">Service Providers</strong> — We use Nodemailer to send transactional emails, processing data only on our behalf</li>
+        <li><strong style="color:var(--text)">Legal Requirements</strong> — We may disclose information if required by law or court order</li>
+        <li><strong style="color:var(--text)">Business Transfer</strong> — If BTE is acquired, user data may transfer with prior notice to users</li>
+      </ul>
+      <p>Your username and leaderboard score are <strong style="color:var(--text)">publicly visible</strong>. Your email address and game logs are never publicly displayed.</p>
+    </div>
+
+    <div class="policy-section" id="s4">
+      <div class="section-num">Section 04</div>
+      <h2>Cookies &amp; Tracking</h2>
+      <p>We use a minimal set of storage mechanisms:</p>
+      <ul>
+        <li><strong style="color:var(--text)">localStorage</strong> — We store your JWT authentication token to maintain your login session. This data stays on your device.</li>
+        <li><strong style="color:var(--text)">Session Cookies</strong> — Standard session management cookies may be set by our server.</li>
+      </ul>
+      <p>We do not use third-party advertising cookies, analytics trackers (e.g. Google Analytics), or any cross-site tracking mechanisms.</p>
+    </div>
+
+    <div class="policy-section" id="s5">
+      <div class="section-num">Section 05</div>
+      <h2>Data Retention</h2>
+      <p>We retain your data for as long as your account is active:</p>
+      <ul>
+        <li>Account data (username, email) is retained until you request deletion</li>
+        <li>Game logs are capped at 5,000 entries and automatically pruned on a rolling basis</li>
+        <li>Weekly leaderboard data is archived at the end of each week</li>
+        <li>Password reset tokens expire after 1 hour and are permanently discarded</li>
+      </ul>
+      <p>If you delete your account, we will remove your personal data within 30 days.</p>
+    </div>
+
+    <div class="policy-section" id="s6">
+      <div class="section-num">Section 06</div>
+      <h2>Your Rights</h2>
+      <p>You have meaningful control over your data:</p>
+      <ul>
+        <li><strong style="color:var(--text)">Access</strong> — Request a copy of the personal data we hold about you</li>
+        <li><strong style="color:var(--text)">Correction</strong> — Ask us to fix inaccurate or incomplete data</li>
+        <li><strong style="color:var(--text)">Deletion</strong> — Request that we delete your account and associated personal data</li>
+        <li><strong style="color:var(--text)">Portability</strong> — Receive your data in a structured, machine-readable format</li>
+      </ul>
+      <div class="info-card"><span>📬</span><p>To submit a data request, email <strong style="color:var(--text)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b0c0c2d9c6d1d3c9f0d2d5d1c4c4d8d5d5ded7d9ded59ed7d7">[email&#160;protected]</a></strong> with your registered username. We respond within 30 days.</p></div>
+    </div>
+
+    <div class="policy-section" id="s7">
+      <div class="section-num">Section 07</div>
+      <h2>Children's Privacy</h2>
+      <p>BTE – Beat The Engine is intended for users aged 13 and older. We do not knowingly collect personal data from children under 13.</p>
+      <p>If you believe a child under 13 has created an account, please contact us at <strong style="color:var(--text)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2f5f5d46594e4c566f4d4a4e5b5b474a4a414846414a014848">[email&#160;protected]</a></strong> and we will promptly remove the account and associated data.</p>
+    </div>
+
+    <div class="policy-section" id="s8">
+      <div class="section-num">Section 08</div>
+      <h2>Security</h2>
+      <p>We take reasonable technical and organizational measures to protect your data:</p>
+      <ul>
+        <li>Passwords hashed using bcryptjs — never stored in plain text</li>
+        <li>Authentication via short-lived JWT tokens with server-side validation</li>
+        <li>Rate limiting on all authentication and game submission endpoints</li>
+        <li>CORS restrictions locked to allowed origins in production</li>
+        <li>HTTPS required for all production deployments</li>
+      </ul>
+      <div class="info-card"><span>⚠️</span><p>If you discover a security vulnerability, please email <strong style="color:var(--text)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d8abbdbbadaab1aca198babdb9acacb0bdbdb6bfb1b6bdf6bfbf">[email&#160;protected]</a></strong> before making it public.</p></div>
+    </div>
+
+    <div class="policy-section" id="s9">
+      <div class="section-num">Section 09</div>
+      <h2>Changes to This Policy</h2>
+      <p>We may update this Privacy Policy from time to time. When we make material changes, we will post the updated policy on this page and notify registered users via email at least 14 days before changes take effect.</p>
+    </div>
+
+    <div class="policy-section" id="s10">
+      <div class="section-num">Section 10</div>
+      <h2>Contact Us</h2>
+      <div class="info-card"><span>📬</span><p>
+        <strong style="color:var(--text)">Email:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9fefedf6e9fefce6dffdfafeebebf7fafaf1f8f6f1fab1f8f8">[email&#160;protected]</a><br>
+        <strong style="color:var(--text)">Response time:</strong> 3–5 business days<br>
+        <strong style="color:var(--text)">Data requests:</strong> Fulfilled within 30 days
+      </p></div>
+    </div>
+
+  </article>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2025 BTE – Beat The Engine · All rights reserved</span>
+    <div class="footer-links">
+      <a href="/privacy-policy.html">Privacy</a>
+      <a href="/terms-of-service.html">Terms</a>
+      <a href="/about.html">About</a>
+      <a href="/index.html">Home</a>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── AUTH GUARD untuk Play Now ────────────────────────────────
+const token = localStorage.getItem('chess_token');
+
+function goPlay() {
+  if (token) {
+    window.location.href = '/game.html';
+  } else {
+    document.getElementById('loginOverlay').classList.add('open');
+  }
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('open');
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+document.getElementById('loginOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLogin();
+});
+
+document.getElementById('loginPass').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+
+  if (!u || !p) {
+    errEl.textContent = 'Username and password are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      errEl.textContent = data.error || 'Login failed. Please try again.';
+      errEl.style.display = 'block';
+      return;
+    }
+    localStorage.setItem('chess_token', data.token);
+    window.location.href = '/game.html';
+  } catch(e) {
+    errEl.textContent = 'Connection error. Please try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+// ── TOC scroll observer ───────────────────────────────────────
+const sections = document.querySelectorAll('.policy-section');
+const tocLinks = document.querySelectorAll('.toc-list a');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(a => a.classList.remove('active'));
+      const link = docume
+<script>
+// ── i18n for static page ──────────────────────────────────────
+(function(){
+  if (typeof I18n === 'undefined') return;
+
+  function getLang() {
+    return localStorage.getItem('chess_lang') ||
+           localStorage.getItem('lang') ||
+           I18n.detectLang();
+  }
+
+  function buildToggle(lang) {
+    return '<div class="lang-toggle" style="display:inline-flex;margin-right:8px;vertical-align:middle;">' +
+      '<button data-lang-btn="en" onclick="staticSetLang('en')" style="padding:3px 10px;border-radius:6px 0 0 6px;border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='en'?'#e94560':'transparent') + ';color:' + (lang==='en'?'#fff':'rgba(255,255,255,.5)') + '">EN</button>' +
+      '<button data-lang-btn="id" onclick="staticSetLang('id')" style="padding:3px 10px;border-radius:0 6px 6px 0;border:1px solid rgba(255,255,255,.15);border-left:none;font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='id'?'#e94560':'transparent') + ';color:' + (lang==='id'?'#fff':'rgba(255,255,255,.5)') + '">ID</button>' +
+      '</div>';
+  }
+
+  function injectToggle() {
+    var lang = getLang();
+    var c = document.getElementById('staticLangToggle');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'staticLangToggle';
+      // Insert before first link in nav-links
+      var navLinks = document.querySelector('.nav-links');
+      if (navLinks) navLinks.insertBefore(c, navLinks.firstChild);
+      else {
+        var navInner = document.querySelector('.nav-inner');
+        if (navInner) navInner.appendChild(c);
+      }
+    }
+    c.innerHTML = buildToggle(lang);
+  }
+
+  window.staticSetLang = function(l) {
+    localStorage.setItem('chess_lang', l);
+    localStorage.setItem('lang', l);
+    I18n.setLang(l);
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    // update html lang attr
+    document.documentElement.lang = l;
+  };
+
+  // Init
+  var initLang = getLang();
+  I18n.setLang(initLang);
+  document.documentElement.lang = initLang;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      injectToggle();
+      I18n.applyDataAttrs(document.body);
+    });
+  } else {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+  }
+
+  document.addEventListener('langchange', function(e) {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    document.documentElement.lang = e.detail && e.detail.lang;
+  });
+})();
+</script>

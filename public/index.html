@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTE | Beat The Engine – Play, Compete & Improve</title>
+<meta name="description" content="Play chess online against Stockfish AI. Track your performance score and compete on the weekly leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="/i18n.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chess-pieces.css">
+  <style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0c0e14;
+  --surface: #13161f;
+  --surface2: #1a1e2a;
+  --border: #252836;
+  --border2: #2e3347;
+  --accent: #e94560;
+  --accent-dim: rgba(233,69,96,.15);
+  --text: #e8eaf0;
+  --text-2: #8b92a8;
+  --text-3: #52586e;
+  --green: #22c55e;
+  --gold: #f59e0b;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(12,14,20,.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  height: 60px; display: flex; align-items: center; gap: 12px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 18px; color: var(--text);
+  text-decoration: none;
+}
+.nav-logo span.icon { font-size: 22px; }
+.nav-links { display: flex; gap: 4px; margin-left: auto; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: none; border-radius: 8px;
+  font-family: inherit; font-weight: 600; font-size: 14px;
+  padding: 8px 18px; cursor: pointer;
+  transition: all .18s ease;
+  text-decoration: none;
+}
+.btn-ghost {
+  background: transparent; color: var(--text-2);
+  border: 1px solid transparent;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn-outline {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border2);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  background: var(--accent); color: #fff;
+  border: 1px solid var(--accent);
+}
+.btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-lg { padding: 13px 28px; font-size: 15px; border-radius: 10px; }
+
+/* ── HERO ── */
+.hero {
+  max-width: 1100px; margin: 0 auto;
+  padding: 80px 24px 60px;
+  display: grid; grid-template-columns: 1fr 420px;
+  gap: 60px; align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  letter-spacing: .08em; text-transform: uppercase;
+  background: var(--accent-dim); border: 1px solid rgba(233,69,96,.3);
+  padding: 5px 12px; border-radius: 20px; margin-bottom: 20px;
+}
+.hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.8)} }
+.hero h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 700; line-height: 1.1;
+  letter-spacing: -.02em; margin-bottom: 20px;
+  color: var(--text);
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-desc {
+  font-size: 17px; color: var(--text-2); line-height: 1.65;
+  margin-bottom: 36px; max-width: 460px;
+}
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 44px;
+  padding-top: 32px; border-top: 1px solid var(--border);
+}
+.stat-item {}
+.stat-val { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-3); margin-top: 3px; font-weight: 500; }
+
+/* ── HERO BOARD PREVIEW ── */
+.hero-visual {
+  position: relative;
+}
+.board-preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 40px 80px rgba(0,0,0,.5);
+}
+.board-mini {
+  display: grid; grid-template-columns: repeat(8,1fr);
+  border-radius: 8px; overflow: hidden;
+  border: 2px solid var(--border2);
+  aspect-ratio: 1;
+}
+.sq { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.sq.light { background: #f0d9b5; }
+.sq.dark  { background: #b58863; }
+.sq .pc   { font-size: clamp(14px,2.2vw,28px); line-height: 1; }
+.board-info {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; padding: 10px 12px;
+  background: var(--surface2); border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.board-info-player { font-size: 13px; font-weight: 600; color: var(--text); }
+.board-info-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+.board-info-score {
+  font-size: 20px; font-weight: 700; color: var(--accent);
+  font-family: 'DM Mono', monospace;
+}
+.float-badge {
+  position: absolute; background: var(--surface);
+  border: 1px solid var(--border2); border-radius: 10px;
+  padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  font-size: 12px;
+}
+.float-badge.top-right { top: -12px; right: -16px; }
+.float-badge.bot-left  { bottom: 30px; left: -20px; }
+.badge-label { color: var(--text-3); font-size: 11px; margin-bottom: 2px; }
+.badge-val   { font-weight: 700; color: var(--text); }
+.badge-val.green { color: var(--green); }
+.badge-val.gold  { color: var(--gold); }
+
+/* ── HOW IT WORKS ── */
+.section {
+  max-width: 1100px; margin: 0 auto;
+  padding: 60px 24px;
+}
+.section-label {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.section-title {
+  font-size: clamp(24px, 3.5vw, 36px);
+  font-weight: 700; line-height: 1.2;
+  letter-spacing: -.02em; margin-bottom: 14px;
+}
+.section-desc { font-size: 15px; color: var(--text-2); line-height: 1.65; max-width: 520px; }
+.divider { border: none; border-top: 1px solid var(--border); }
+
+/* Steps */
+.steps {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px; margin-top: 44px;
+}
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  transition: border-color .2s, transform .2s;
+}
+.step-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.step-num {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  letter-spacing: .08em; margin-bottom: 16px;
+  font-family: 'DM Mono', monospace;
+}
+.step-icon { font-size: 28px; margin-bottom: 14px; }
+.step-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.step-desc { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+/* ── FEATURES ── */
+.features {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px; margin-top: 44px;
+}
+.feat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex; gap: 16px;
+  transition: border-color .2s;
+}
+.feat-card:hover { border-color: var(--border2); }
+.feat-icon-wrap {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--accent-dim); border: 1px solid rgba(233,69,96,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.feat-title { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.feat-desc  { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+
+/* ── LEADERBOARD PREVIEW ── */
+.lb-preview {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.lb-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 700;
+}
+.lb-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-rank { width: 24px; font-weight: 700; color: var(--text-3); font-family: 'DM Mono', monospace; }
+.lb-rank.gold { color: #f59e0b; }
+.lb-rank.silver { color: #94a3b8; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-name { flex: 1; font-weight: 500; }
+.lb-score { font-weight: 700; color: var(--accent); font-family: 'DM Mono', monospace; }
+.lb-games { font-size: 12px; color: var(--text-3); }
+
+/* ── CTA BANNER ── */
+.cta-banner {
+  max-width: 1100px; margin: 20px auto 80px;
+  padding: 0 24px;
+}
+.cta-inner {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 60px 48px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-inner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(233,69,96,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-inner h2 { font-size: clamp(24px, 4vw, 40px); font-weight: 700; margin-bottom: 14px; }
+.cta-inner p  { font-size: 16px; color: var(--text-2); margin-bottom: 32px; }
+.cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 24px;
+}
+.footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  font-size: 13px; color: var(--text-3);
+}
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.78);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; padding: 20px;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  width: 100%; max-width: 400px;
+  animation: modal-in .18s ease;
+}
+@keyframes modal-in { from { opacity:0; transform:scale(.96) translateY(8px); } }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.modal-title { font-size: 20px; font-weight: 700; }
+.modal-close {
+  width: 30px; height: 30px; border-radius: 6px;
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--text-2); cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.modal-close:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text);
+  font-family: inherit; font-size: 14px;
+  transition: border-color .15s;
+}
+.form-input:focus { outline: none; border-color: var(--accent); }
+.form-error { font-size: 12px; color: #f87171; margin-top: 6px; }
+.modal-footer { margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-2); }
+.modal-footer a { color: var(--accent); cursor: pointer; font-weight: 600; }
+.modal-footer a:hover { text-decoration: underline; }
+.separator { text-align: center; font-size: 12px; color: var(--text-3); margin: 16px 0; position: relative; }
+.separator::before, .separator::after {
+  content: ''; position: absolute; top: 50%;
+  width: calc(50% - 24px); height: 1px; background: var(--border);
+}
+.separator::before { left: 0; }
+.separator::after  { right: 0; }
+
+/* ── LANG TOGGLE ── */
+.lang-toggle { display:flex; gap:0; margin-right:6px; }
+.lang-btn {
+  padding:3px 9px; border:1px solid var(--border2);
+  background:transparent; color:var(--text-2);
+  font-size:11px; font-weight:700; cursor:pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lang-btn:first-child { border-radius:6px 0 0 6px; }
+.lang-btn:last-child  { border-radius:0 6px 6px 0; border-left:none; }
+.lang-btn.active {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 20px;
+  font-size: 13px; font-weight: 500;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity .2s, bottom .2s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; bottom: 32px; }
+.toast.success { border-color: rgba(34,197,94,.4); color: var(--green); }
+.toast.error   { border-color: rgba(233,69,96,.4);  color: var(--accent); }
+
+/* ── HERO LB MINI ── */
+.hero-lb-mini .lb-preview {
+  max-height: 280px;
+  overflow-y: auto;
+}
+.hero-lb-mini .lb-row {
+  padding: 9px 16px;
+}
+.hero { grid-template-columns: 1fr 380px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 40px; }
+  .hero-visual { display: none; }
+  .steps { grid-template-columns: 1fr; gap: 12px; }
+  .features { grid-template-columns: 1fr; }
+  /* Leaderboard section: stack vertically */
+  .section[style*="grid-template-columns"] { display: flex !important; flex-direction: column; gap: 32px; }
+  .lb-preview { width: 100%; }
+}
+@media (max-width: 600px) {
+  nav { height: auto; }
+  .nav-inner { height: 52px; padding: 0 14px; flex-wrap: nowrap; }
+  /* Collapse "Get started" text on very small screens */
+  .btn-primary span { display: none; }
+  .hero { padding: 32px 16px 28px; }
+  .hero h1 { font-size: 30px; }
+  .hero-desc { font-size: 15px; }
+  .hero-cta { flex-direction: column; }
+  .hero-cta .btn { width: 100%; justify-content: center; }
+  .hero-stats { gap: 16px; flex-wrap: wrap; }
+  .section { padding: 36px 16px; }
+  .steps { gap: 10px; }
+  .step-card { padding: 20px; }
+  .features { gap: 10px; }
+  .feat-card { flex-direction: column; gap: 10px; }
+  .cta-inner { padding: 32px 18px; }
+  .cta-btns { flex-direction: column; align-items: center; }
+  .cta-btns .btn { width: 100%; justify-content: center; }
+  .footer-inner { flex-direction: column; text-align: center; gap: 8px; }
+  /* Leaderboard on mobile */
+  .lb-row { padding: 10px 14px; }
+  .modal { padding: 22px 18px; }
+
+  /* ── AD SLOTS ── */
+  .ad-banner {
+    display: flex; align-items: center; justify-content: center;
+    height: 54px; border: 1px dashed #334155; border-radius: 8px;
+    color: #475569; font-size: 11px;
+  }
+  .ad-anchor {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    height: 52px; display: flex; align-items: center; justify-content: center;
+    background: rgba(15,23,42,.97); border-top: 1px solid #334155;
+    color: #475569; font-size: 11px;
+  }
+}
+
+  </style>
+  <script src="/chess-pieces.js"></script>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="icon">⚔️</span>
+      <span><span style="color:var(--accent);">BTE</span> – Beat The Engine</span>
+    </a>
+    <div class="nav-links">
+      <!-- Language toggle -->
+      <div id="langToggleContainer"></div>
+      <a href="/about.html" class="btn btn-ghost" style="font-size:13px;">About</a>
+      <div id="guestNav" style="display:flex;gap:8px;">
+        <button id="btn-login"    class="btn btn-ghost"   onclick="openLogin()">Log in</button>
+        <button id="btn-register" class="btn btn-primary" onclick="openRegister()">Get started</button>
+      </div>
+      <div id="userNav" style="display:none;gap:8px;" class="flex">
+        <a href="/dashboard.html" id="btn-dashboard" class="btn btn-ghost" style="gap:6px;">◎ Dashboard</a>
+        <a href="/game.html"     id="btn-play"      class="btn btn-primary">▶ Play</a>
+        <button id="btn-signout"  class="btn btn-ghost" onclick="doLogout()" style="padding:8px 12px;">↩</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section>
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow"><span class="dot"></span><span id="hero-eyebrow-text">AI-powered chess platform</span></div>
+      <h1><span id="hero-h1-1">Play chess.</span><br><em id="hero-h1-em">Measure</em><span id="hero-h1-3"> your skill.</span></h1>
+      <p class="hero-desc" id="hero-desc">
+        Face off against Stockfish AI, earn a precise Performance Score based on move accuracy and time management, and compete on the weekly leaderboard.
+      </p>
+      <div class="hero-cta">
+        <button id="hero-cta-primary"   class="btn btn-primary btn-lg" onclick="openRegister()">Start playing — it's free</button>
+        <button id="hero-cta-secondary" class="btn btn-outline btn-lg" onclick="openLogin()">I have an account</button>
+      </div>
+      <!-- Mini leaderboard preview (menggantikan hero-stats) -->
+      <div class="hero-lb-mini" style="margin-top:44px;padding-top:32px;border-top:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;" id="lb-header-text">Weekly Leaderboard</span>
+          <span style="font-size:11px;color:var(--text-3);" id="lb-top-text">Top 10</span>
+        </div>
+        <div class="lb-preview" style="border-radius:10px;">
+          <div id="lbList">
+            <div class="lb-row" style="color:var(--text-3);font-size:13px;padding:16px;">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="float-badge top-right">
+        <div class="badge-label" id="badge-ps-label">Performance Score</div>
+        <div class="badge-val green">87.4</div>
+      </div>
+      <div class="board-preview-card">
+        <div class="board-mini" id="previewBoard"></div>
+        <div class="board-info">
+          <div>
+            <div class="board-info-player" id="board-vs">You vs. Stockfish</div>
+            <div class="board-info-sub" id="board-sub">Blitz · 3+0</div>
+          </div>
+          <div class="board-info-score">82.1</div>
+        </div>
+      </div>
+      <div class="float-badge bot-left">
+        <div class="badge-label" id="badge-quality-label">Quality</div>
+        <div class="badge-val gold">⭐ Excellent</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ── HOW IT WORKS ── -->
+<section>
+  <div class="section">
+    <div class="section-label" id="how-label">How it works</div>
+    <div class="section-title" id="how-title">Three steps to better chess</div>
+    <p class="section-desc" id="how-desc">Create an account, play games, and get precise feedback on every move you make.</p>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num"  id="step1-num">STEP 01</div>
+        <div class="step-icon">👤</div>
+        <div class="step-title" id="step1-title">Create your account</div>
+        <div class="step-desc"  id="step1-desc">Register in seconds. Your game history, stats, and progress are saved to your personal dashboard.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num"  id="step2-num">STEP 02</div>
+        <div class="step-icon">♟</div>
+        <div class="step-title" id="step2-title">Play against Stockfish</div>
+        <div class="step-desc"  id="step2-desc">Choose bullet, blitz, or rapid. Play against the world's strongest open-source chess engine right in your browser.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num"  id="step3-num">STEP 03</div>
+        <div class="step-icon">📊</div>
+        <div class="step-title" id="step3-title">Analyze & improve</div>
+        <div class="step-desc"  id="step3-desc">Review every game move-by-move with an eval bar, accuracy scores, and centipawn loss — just like Lichess.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ── FEATURES ── -->
+<section>
+  <div class="section">
+    <div class="section-label" id="feat-label">Features</div>
+    <div class="section-title" id="feat-title">Everything you need to improve</div>
+    <div class="features">
+      <div class="feat-card"><div class="feat-icon-wrap">📈</div><div><div class="feat-title" id="feat1-title">Performance Score System</div><div class="feat-desc" id="feat1-desc">A weighted metric combining result, move accuracy (via centipawn loss), and time efficiency. Reflects your true chess skill.</div></div></div>
+      <div class="feat-card"><div class="feat-icon-wrap">🔍</div><div><div class="feat-title" id="feat2-title">Move-by-Move Analysis</div><div class="feat-desc" id="feat2-desc">Replay any game from your history with a real-time evaluation bar, move classification, and accuracy per move.</div></div></div>
+      <div class="feat-card"><div class="feat-icon-wrap">🏆</div><div><div class="feat-title" id="feat3-title">Weekly Leaderboard</div><div class="feat-desc" id="feat3-desc">Compete for the top 10 spots. Rankings reset every Monday. Pure chess skill — no quest inflation.</div></div></div>
+      <div class="feat-card"><div class="feat-icon-wrap">🎯</div><div><div class="feat-title" id="feat4-title">Daily Quests</div><div class="feat-desc" id="feat4-desc">Complete 3 games a day to earn your bonus. Build a consistent habit and track your daily progress over time.</div></div></div>
+      <div class="feat-card"><div class="feat-icon-wrap">📋</div><div><div class="feat-title" id="feat5-title">Personal Dashboard</div><div class="feat-desc" id="feat5-desc">View your win/draw/loss breakdown, accuracy trends, total points, and full game history in one place.</div></div></div>
+      <div class="feat-card"><div class="feat-icon-wrap">⚡</div><div><div class="feat-title" id="feat6-title">Anti-Cheat Protection</div><div class="feat-desc" id="feat6-desc">Automated detection of suspicious patterns. Fair play for everyone — move timing, tab switching, and stat anomalies are flagged.</div></div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ── AD BANNER (between Features & CTA) ── -->
+<div style="max-width:900px;margin:0 auto;padding:0 24px 40px;">
+  <div id="ad-banner-wrap-index"><div class="ad-banner">📢 AdSense Banner — 728×90 / 320×50</div></div>
+</div>
+
+<!-- ── CTA BANNER ── -->
+<div class="cta-banner">
+  <div class="cta-inner">
+    <h2 id="cta-title">Ready to start playing?</h2>
+    <p id="cta-desc">Create a free account and play your first game in under a minute.</p>
+    <div class="cta-btns">
+      <button id="cta-primary" class="btn btn-primary btn-lg" onclick="openRegister()">Create free account</button>
+      <button id="cta-sec"     class="btn btn-outline btn-lg" onclick="openLogin()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>⚔️ <strong>BTE</strong> – Beat The Engine &nbsp;·&nbsp; <span id="footer-tag">Play. Compete. Improve.</span></span>
+    <div style="display:flex;gap:20px;">
+      <a href="/about.html" style="color:var(--text-3);text-decoration:none;font-size:13px;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">About</a>
+      <a href="/privacy-policy.html" style="color:var(--text-3);text-decoration:none;font-size:13px;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">Privacy</a>
+      <a href="/terms-of-service.html" style="color:var(--text-3);text-decoration:none;font-size:13px;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-3)'">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="login-title">Welcome back</div>
+      <button class="modal-close" onclick="closeModal('loginOverlay')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="login-user-label">Username</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="Your username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="login-pass-label">Password</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="Your password" autocomplete="current-password">
+    </div>
+    <div class="form-error" id="loginErr"></div>
+    <button class="btn btn-primary w-full" id="loginBtn" onclick="doLogin()" style="width:100%;margin-top:8px;">Sign in</button>
+    <div style="text-align:right;margin-top:6px;">
+      <a id="forgot-link" onclick="openForgotPassword()" style="font-size:12px;color:var(--accent);cursor:pointer;">Forgot password?</a>
+    </div>
+    <div class="modal-footer" id="login-footer">
+      Don't have an account? <a onclick="switchToRegister()">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── REGISTER MODAL ── -->
+<div class="overlay" id="registerOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="reg-title">Create account</div>
+      <button class="modal-close" onclick="closeModal('registerOverlay')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="reg-user-label">Username</label>
+      <input class="form-input" type="text" id="regUser" placeholder="Choose a username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="reg-email-label">Email</label>
+      <input class="form-input" type="email" id="regEmail" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="reg-pass-label">Password</label>
+      <input class="form-input" type="password" id="regPass" placeholder="Min. 6 characters" autocomplete="new-password">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="reg-pass2-label">Confirm Password</label>
+      <input class="form-input" type="password" id="regPass2" placeholder="Repeat password" autocomplete="new-password">
+    </div>
+    <div class="form-error" id="regErr"></div>
+    <button class="btn btn-primary" id="regBtn" onclick="doRegister()" style="width:100%;margin-top:8px;">Create account</button>
+    <div class="modal-footer" id="reg-footer">
+      Already have an account? <a onclick="switchToLogin()">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── FORGOT PASSWORD MODAL ── -->
+<div class="overlay" id="forgotOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="forgot-title">Forgot Password</div>
+      <button class="modal-close" onclick="switchToLogin()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-2);margin-bottom:16px;" id="forgot-desc">Enter your registered email address and we'll send you a reset link.</p>
+    <div class="form-group">
+      <label class="form-label" id="forgot-email-label">Email Address</label>
+      <input class="form-input" type="email" id="forgotEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-error" id="forgotErr"></div>
+    <div class="form-error" id="forgotSuccess" style="color:var(--green);"></div>
+    <button class="btn btn-primary" id="forgotBtn" onclick="doForgotPassword()" style="width:100%;margin-top:8px;">Send Reset Link</button>
+    <div class="modal-footer"><a onclick="switchToLogin()" id="back-to-login">← Back to login</a></div>
+  </div>
+</div>
+
+<!-- ── RESET PASSWORD MODAL ── -->
+<div class="overlay" id="resetOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Set New Password</div>
+      <button class="modal-close" onclick="closeModal('resetOverlay')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-2);margin-bottom:16px;" id="resetFor">Resetting password for your account.</p>
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input class="form-input" type="password" id="resetPass" placeholder="Min. 6 characters">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm New Password</label>
+      <input class="form-input" type="password" id="resetPass2" placeholder="Repeat password">
+    </div>
+    <div class="form-error" id="resetErr"></div>
+    <button class="btn btn-primary" id="resetBtn" onclick="doResetPassword()" style="width:100%;margin-top:8px;">Set New Password</button>
+  </div>
+</div>
+
+<!-- ── LIVE CHAT WIDGET ── -->
+<div id="chatWidget" style="position:fixed;bottom:24px;right:24px;z-index:500;">
+  <div id="chatBox" style="display:none;width:320px;height:420px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden;">
+    <div style="padding:14px 16px;background:var(--accent);display:flex;align-items:center;gap:10px;">
+      <span style="font-size:18px;">🎧</span>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:13px;color:#fff;" id="chatHeader">Customer Support</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.8);" id="chatStatus">Online</div>
+      </div>
+      <button onclick="toggleChat()" style="background:transparent;border:none;color:rgba(255,255,255,.8);cursor:pointer;font-size:18px;line-height:1;">✕</button>
+    </div>
+    <div id="chatMessages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="padding:10px;border-top:1px solid var(--border);display:flex;gap:8px;" id="chatInputArea">
+      <input id="chatInput" type="text" placeholder="Type a message…" style="flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:8px 12px;font-size:13px;font-family:inherit;" onkeydown="if(event.key==='Enter')sendChatMsg()">
+      <button onclick="sendChatMsg()" style="background:var(--accent);border:none;border-radius:8px;color:#fff;padding:8px 12px;cursor:pointer;font-size:16px;">↑</button>
+    </div>
+    <div id="chatLoginPrompt" style="padding:20px;text-align:center;display:none;">
+      <div style="font-size:28px;margin-bottom:8px;">💬</div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:12px;">Login to chat with support</div>
+      <button onclick="openLogin()" class="btn btn-primary" style="width:100%;">Login</button>
+    </div>
+  </div>
+  <button id="chatToggleBtn" onclick="toggleChat()" style="width:54px;height:54px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 16px rgba(233,69,96,.5);transition:transform .2s;" title="Chat with Support">
+    💬
+    <span id="chatBadge" style="display:none;position:absolute;top:0;right:0;width:18px;height:18px;background:#22c55e;border-radius:50%;border:2px solid var(--bg);font-size:10px;font-weight:700;align-items:center;justify-content:center;">!</span>
+  </button>
+</div>
+
+<div id="ad-anchor-wrap-index"><div class="ad-anchor">📢 AdSense Anchor — Sticky Footer</div></div>
+
+<script>
+// ── I18N — powered by shared i18n.js ─────────────────────────
+function T(key, vars) { return I18n.t(key, vars); }
+function setLang(l) {
+  I18n.setLang(l);
+  applyTranslations();
+  loadLeaderboard();
+}
+let lang = I18n.getLang();
+
+// ── APPLY TRANSLATIONS ────────────────────────────────────────
+function applyTranslations() {
+  lang = I18n.getLang();
+  document.documentElement.lang = lang;
+
+  // Inject / refresh lang toggle buttons
+  I18n.injectToggle('langToggleContainer');
+
+  // Nav
+  const btnLogin = document.getElementById('btn-login');
+  const btnReg   = document.getElementById('btn-register');
+  const btnDash  = document.getElementById('btn-dashboard');
+  const btnPlay  = document.getElementById('btn-play');
+  if (btnLogin) btnLogin.textContent = T('nav_login');
+  if (btnReg)   btnReg.textContent   = T('nav_register');
+  if (btnDash)  btnDash.textContent  = '◎ ' + T('nav_dashboard');
+  if (btnPlay)  btnPlay.textContent  = T('nav_play');
+
+  // Hero
+  setText('hero-eyebrow-text', T('hero_eyebrow'));
+  setText('hero-h1-1',  T('hero_h1_1'));
+  setText('hero-h1-em', T('hero_h1_2'));
+  setText('hero-h1-3',  ' ' + T('hero_h1_3'));
+  setText('hero-desc',  T('hero_desc'));
+  setText('hero-cta-primary',   T('hero_cta_primary'));
+  setText('hero-cta-secondary', T('hero_cta_secondary'));
+  setText('board-vs',   T('board_info_vs'));
+  setText('board-sub',  T('board_info_sub'));
+  setText('badge-ps-label',      T('badge_ps'));
+  setText('badge-quality-label', T('badge_quality'));
+
+  // How it works
+  setText('how-label', T('how_label'));
+  setText('how-title', T('how_title'));
+  setText('how-desc',  T('how_desc'));
+  for (let i = 1; i <= 3; i++) {
+    setText('step'+i+'-num',   T('step'+i+'_num'));
+    setText('step'+i+'-title', T('step'+i+'_title'));
+    setText('step'+i+'-desc',  T('step'+i+'_desc'));
+  }
+
+  // Features
+  setText('feat-label', T('feat_label'));
+  setText('feat-title', T('feat_title'));
+  for (let i = 1; i <= 6; i++) {
+    setText('feat'+i+'-title', T('feat'+i+'_title'));
+    setText('feat'+i+'-desc',  T('feat'+i+'_desc'));
+  }
+
+  // Leaderboard (mini hero preview)
+  setText('lb-header-text', T('lb_header'));
+  setText('lb-top-text',    T('lb_top'));
+
+  // CTA banner
+  setText('cta-title',   T('cta_title'));
+  setText('cta-desc',    T('cta_desc'));
+  setText('cta-primary', T('cta_primary'));
+  setText('cta-sec',     T('cta_secondary'));
+
+  // Footer
+  setText('footer-tag', T('footer_tag'));
+
+  // Login modal
+  setText('login-title',      T('login_title'));
+  setText('login-user-label', T('login_user'));
+  setText('login-pass-label', T('login_pass'));
+  setText('loginBtn',         T('login_btn'));
+  setPlaceholder('loginUser', T('login_user_ph'));
+  setPlaceholder('loginPass', T('login_pass_ph'));
+  const lf = document.getElementById('login-footer');
+  if (lf) lf.innerHTML = T('login_footer') + ' <a onclick="switchToRegister()">' + T('login_register') + '</a>';
+  setText('forgot-link', T('forgot_link'));
+
+  // Register modal
+  setText('reg-title',       T('reg_title'));
+  setText('reg-user-label',  T('reg_user'));
+  setText('reg-email-label', T('reg_email'));
+  setText('reg-pass-label',  T('reg_pass'));
+  setText('reg-pass2-label', T('reg_pass2'));
+  setText('regBtn', T('reg_btn'));
+  setPlaceholder('regUser',  T('reg_user_ph'));
+  setPlaceholder('regEmail', T('reg_email_ph'));
+  setPlaceholder('regPass',  T('reg_pass_ph'));
+  setPlaceholder('regPass2', T('reg_pass2_ph'));
+  const rf = document.getElementById('reg-footer');
+  if (rf) rf.innerHTML = T('reg_footer') + ' <a onclick="switchToLogin()">' + T('reg_signin') + '</a>';
+
+  // Forgot password modal
+  setText('forgot-title',       T('forgot_title'));
+  setText('forgot-desc',        T('forgot_desc'));
+  setText('forgot-email-label', T('forgot_email_label'));
+  setText('forgotBtn',          T('forgot_btn'));
+  setText('back-to-login',      T('back_to_login'));
+
+  // Chat widget
+  setText('chatHeader', T('chat_header'));
+  setText('chatStatus', T('chat_online'));
+  setPlaceholder('chatInput', T('chat_placeholder'));
+
+  // Update active state on lang buttons
+  document.querySelectorAll('[data-lang-btn]').forEach(b =>
+    b.classList.toggle('active', b.dataset.langBtn === lang)
+  );
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function setPlaceholder(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.placeholder = val;
+}
+
+
+
+let token = localStorage.getItem('chess_token');
+let me = null;
+
+async function apiFetch(url, opts={}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  try {
+    const r = await fetch(url, { headers: h, ...opts });
+    const data = await r.json();
+    return { ok: r.ok, data, status: r.status };
+  } catch(e) {
+    return { ok: false, data: { error: 'Network error' } };
+  }
+}
+
+async function initAuth() {
+  if (!token) return;
+  const { ok, data } = await apiFetch('/api/auth/me');
+  if (ok) {
+    me = data;
+    showUserNav();
+    // Sambungkan socket untuk real-time leaderboard & force_logout
+    try {
+      const sock = io({ auth: { token } });
+      sock.on('leaderboard_update', () => loadLeaderboard());
+      sock.on('force_logout', ({ userId } = {}) => {
+        if (me && me.id === userId) {
+          localStorage.removeItem('chess_token');
+          token = null; me = null;
+          document.getElementById('guestNav').style.display = 'flex';
+          document.getElementById('userNav').style.display = 'none';
+          sock.disconnect();
+        }
+      });
+    } catch(e) {}
+  } else {
+    token = null;
+    localStorage.removeItem('chess_token');
+  }
+}
+
+function showUserNav() {
+  document.getElementById('guestNav').style.display = 'none';
+  document.getElementById('userNav').style.display = 'flex';
+}
+
+function doLogout() {
+  // Revoke token di server agar tidak bisa dipakai lagi
+  if (token) {
+    fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    }).catch(() => {});
+  }
+  localStorage.removeItem('chess_token');
+  token = null; me = null;
+  document.getElementById('guestNav').style.display = 'flex';
+  document.getElementById('userNav').style.display = 'none';
+  showToast(T('toast_loggedout'), 'success');
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Tutup semua overlay sebelum buka yang baru — cegah penumpukan
+function closeAllModals() {
+  ['loginOverlay','registerOverlay','forgotOverlay','resetOverlay'].forEach(id => closeModal(id));
+}
+
+function openLogin()        { closeAllModals(); openModal('loginOverlay'); }
+function openRegister()     { closeAllModals(); openModal('registerOverlay'); }
+function switchToRegister() { closeAllModals(); openModal('registerOverlay'); }
+function switchToLogin()    { closeAllModals(); openModal('loginOverlay'); }
+
+// Close on overlay backdrop click
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => {
+    if (e.target !== o) return;
+    // Forgot overlay: kembali ke login (bukan tutup ke layar kosong)
+    if (o.id === 'forgotOverlay') { switchToLogin(); return; }
+    o.classList.remove('open');
+  });
+});
+
+// Enter key submit
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+document.getElementById('regPass2').addEventListener('keydown', e => { if (e.key==='Enter') doRegister(); });
+
+// ── LOGIN ─────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+  errEl.textContent = '';
+  if (!username || !password) { errEl.textContent = T('login_err_empty'); return; }
+  btn.disabled = true; btn.textContent = T('login_signing');
+  const { ok, data } = await apiFetch('/api/auth/login', {
+    method: 'POST', body: JSON.stringify({ username, password })
+  });
+  btn.disabled = false; btn.textContent = T('login_btn');
+  if (ok) {
+    token = data.token;
+    localStorage.setItem('chess_token', token);
+    me = { username: data.username, role: data.role };
+    closeModal('loginOverlay');
+    showToast(T('toast_loggedin', { u: data.username }), 'success');
+    showUserNav();
+    setTimeout(() => window.location.href = '/dashboard.html', 800);
+  } else {
+    errEl.textContent = data.error || T('login_err_fail');
+  }
+}
+
+// ── REGISTER ──────────────────────────────────────────────────
+async function doRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  const pass2    = document.getElementById('regPass2').value;
+  const errEl = document.getElementById('regErr');
+  const btn = document.getElementById('regBtn');
+  errEl.textContent = '';
+  if (!username || !email || !password || !pass2) { errEl.textContent = T('reg_err_empty'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = T('reg_err_email')||'Invalid email address'; return; }
+  if (password !== pass2) { errEl.textContent = T('reg_err_mismatch'); return; }
+  if (password.length < 6) { errEl.textContent = T('reg_err_short'); return; }
+  btn.disabled = true; btn.textContent = T('reg_creating');
+  const { ok, data } = await apiFetch('/api/auth/register', {
+    method: 'POST', body: JSON.stringify({ username, email, password })
+  });
+  btn.disabled = false; btn.textContent = T('reg_btn');
+  if (ok) {
+    token = data.token;
+    localStorage.setItem('chess_token', token);
+    me = { username: data.username, role: data.role };
+    closeModal('registerOverlay');
+    showToast(T('toast_registered', { u: data.username }), 'success');
+    showUserNav();
+    setTimeout(() => window.location.href = '/dashboard.html', 900);
+  } else {
+    errEl.textContent = data.error || T('reg_err_fail');
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── LEADERBOARD ───────────────────────────────────────────────
+async function loadLeaderboard() {
+  const { ok, data } = await apiFetch('/api/leaderboard');
+  const el = document.getElementById('lbList');
+  const medals = ['🥇', '🥈', '🥉'];
+  const rankClass = ['gold', 'silver', 'bronze'];
+  if (!ok || !data.length) {
+    el.innerHTML = `<div class="lb-row" style="color:var(--text-3);">${T('no_scores')}</div>`;
+    return;
+  }
+  el.innerHTML = data.slice(0, 5).map((u, i) => `
+    <div class="lb-row" style="padding:9px 16px;">
+      <div class="lb-rank ${rankClass[i]||''}">${i < 3 ? medals[i] : (u.rank || i+1)}</div>
+      <div class="lb-name">
+        <div>${u.username}</div>
+        <div style="font-size:11px;color:var(--text-3);">${u.games}g &middot; avg ${u.avg_ps ?? '&mdash;'}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="lb-score">${u.total_points ?? '—'}</div>
+        <div style="font-size:10px;color:var(--text-3);">pts this week</div>
+      </div>
+    </div>`).join('') + (data.length > 5 ? `<div class="lb-row" style="color:var(--text-3);font-size:12px;justify-content:center;padding:8px;">+${data.length-5} more players</div>` : '');
+}
+
+// ── BOARD PREVIEW ─────────────────────────────────────────────
+// Posisi mid-game yang menarik untuk hero preview
+const PIECES = [
+  ['♜','♞','♝','♛','♚','♝','♞','♜'],
+  ['♟','♟','♟','♟','♟','♟','♟','♟'],
+  ['','','','','','','',''],
+  ['','','','','','','',''],
+  ['','','','','♙','','',''],
+  ['','','','','','','',''],
+  ['♙','♙','♙','♙','','♙','♙','♙'],
+  ['♖','♘','♗','♕','♔','♗','♘','♖'],
+];
+// Pakai BteChess.renderPreviewBoard — otomatis beri warna putih/hitam
+function renderPreviewBoard() {
+  BteChess.renderPreviewBoard('previewBoard', PIECES);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderPreviewBoard();
+loadLeaderboard();
+initAuth();
+applyTranslations();
+checkResetToken();
+loadAdsIndex();
+
+// ── FORGOT PASSWORD ───────────────────────────────────────────
+// ── ADS ───────────────────────────────────────────────────────
+// Sama dengan sistem di game.html — inject unit nyata hanya jika
+// publisherId & slot dikonfigurasi dari Admin Panel.
+let _adsenseScriptLoadedIndex = false;
+
+function _loadAdSenseScriptIndex(publisherId) {
+  if (_adsenseScriptLoadedIndex) return;
+  _adsenseScriptLoadedIndex = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
+  document.head.appendChild(s);
+}
+
+function _renderAdUnitIndex(wrapId, publisherId, slotId, format) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  if (!publisherId || !slotId) return; // Tetap tampilkan placeholder
+  const styleMap = {
+    banner: 'display:block;width:100%;',
+    anchor: 'display:block;width:100%;',
+  };
+  wrap.innerHTML = `
+    <ins class="adsbygoogle"
+      style="${styleMap[format] || 'display:block;'}"
+      data-ad-client="${publisherId}"
+      data-ad-slot="${slotId}"
+      data-ad-format="${format === 'anchor' ? 'auto' : 'horizontal'}"
+      data-full-width-responsive="true"></ins>`;
+  _loadAdSenseScriptIndex(publisherId);
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
+}
+
+async function loadAdsIndex() {
+  // Fetch config publik (tidak butuh auth)
+  try {
+    const r = await fetch('/api/config');
+    if (!r.ok) return;
+    const cfg = await r.json();
+    if (!cfg.adsense) return;
+    const { publisherId, bannerSlot, anchorSlot } = cfg.adsense;
+    _renderAdUnitIndex('ad-banner-wrap-index', publisherId, bannerSlot, 'banner');
+    _renderAdUnitIndex('ad-anchor-wrap-index', publisherId, anchorSlot, 'anchor');
+  } catch(e) {}
+}
+
+function openForgotPassword() {
+  closeAllModals();
+  document.getElementById('forgotErr').textContent = '';
+  document.getElementById('forgotSuccess').textContent = '';
+  document.getElementById('forgotEmail').value = '';
+  document.getElementById('forgotBtn').disabled = false;
+  document.getElementById('forgotBtn').textContent = 'Send Reset Link';
+  openModal('forgotOverlay');
+}
+async function doForgotPassword() {
+  const email = document.getElementById('forgotEmail').value.trim();
+  const errEl = document.getElementById('forgotErr');
+  const sucEl = document.getElementById('forgotSuccess');
+  const btn   = document.getElementById('forgotBtn');
+  errEl.textContent = ''; sucEl.textContent = '';
+  if (!email) { errEl.textContent = 'Please enter your email'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const { ok, data } = await apiFetch('/api/auth/forgot-password', {
+    method: 'POST', body: JSON.stringify({ email })
+  });
+  btn.disabled = false; btn.textContent = 'Send Reset Link';
+  if (ok) {
+    sucEl.textContent = data.message || 'Check your email for the reset link.';
+  } else {
+    errEl.textContent = data.error || 'Something went wrong';
+  }
+}
+
+// ── RESET PASSWORD (from email link) ──────────────────────────
+let _resetToken = null;
+async function checkResetToken() {
+  const params      = new URLSearchParams(window.location.search);
+  const resetToken  = params.get('reset');
+  if (!resetToken) return;
+  _resetToken = resetToken;
+  const { ok, data } = await apiFetch('/api/auth/reset-token/' + resetToken);
+  if (ok && data.valid) {
+    document.getElementById('resetFor').textContent = 'Resetting password for: ' + data.username;
+    openModal('resetOverlay');
+    // Clean URL
+    window.history.replaceState({}, '', window.location.pathname);
+  } else {
+    showToast('Reset link is invalid or has expired', 'error');
+  }
+}
+async function doResetPassword() {
+  const pass  = document.getElementById('resetPass').value;
+  const pass2 = document.getElementById('resetPass2').value;
+  const errEl = document.getElementById('resetErr');
+  const btn   = document.getElementById('resetBtn');
+  errEl.textContent = '';
+  if (!pass || !pass2) { errEl.textContent = 'Please fill both fields'; return; }
+  if (pass !== pass2)  { errEl.textContent = 'Passwords do not match'; return; }
+  if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters'; return; }
+  btn.disabled = true; btn.textContent = 'Resetting…';
+  const { ok, data } = await apiFetch('/api/auth/reset-password', {
+    method: 'POST', body: JSON.stringify({ token: _resetToken, newPassword: pass })
+  });
+  btn.disabled = false; btn.textContent = 'Set New Password';
+  if (ok) {
+    closeModal('resetOverlay');
+    showToast('Password reset! Please log in.', 'success');
+    openModal('loginOverlay');
+  } else {
+    errEl.textContent = data.error || 'Reset failed';
+  }
+}
+
+// ── LIVE CHAT WIDGET ──────────────────────────────────────────
+let chatOpen = false;
+let chatSession = null;
+let chatSocket = null;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const box = document.getElementById('chatBox');
+  box.style.display = chatOpen ? 'flex' : 'none';
+  if (chatOpen) initChat();
+}
+
+async function initChat() {
+  const t = localStorage.getItem('chess_token');
+  const loginPrompt = document.getElementById('chatLoginPrompt');
+  const inputArea   = document.getElementById('chatInputArea');
+  const messagesEl  = document.getElementById('chatMessages');
+
+  if (!t) {
+    loginPrompt.style.display = 'block';
+    inputArea.style.display   = 'none';
+    messagesEl.style.display  = 'none';
+    return;
+  }
+  loginPrompt.style.display = 'none';
+  inputArea.style.display   = 'flex';
+  messagesEl.style.display  = 'flex';
+
+  if (chatSession) return; // already initialized
+
+  // Create or resume session
+  const { ok, data } = await apiFetch('/api/chat/session', { method: 'POST' });
+  if (!ok) return;
+  chatSession = data;
+
+  // Load existing messages
+  const { ok: mOk, data: mData } = await apiFetch('/api/chat/messages/' + chatSession.sessionId);
+  if (mOk) mData.messages.forEach(m => appendChatMsg(m));
+
+  // Join socket room
+  const sock = io({ auth: { token: t } });
+  chatSocket = sock;
+  sock.emit('join_chat', { sessionId: chatSession.sessionId });
+  sock.on('chat_message', msg => {
+    if (msg.sessionId === chatSession.sessionId && msg.userId !== (me?.id)) appendChatMsg(msg);
+  });
+  sock.on('chat_closed', ({ sessionId }) => {
+    if (sessionId === chatSession.sessionId) {
+      appendSystemMsg('This chat has been closed by support.');
+      document.getElementById('chatInputArea').style.display = 'none';
+    }
+  });
+
+  // Show welcome message if empty
+  if (!mData?.messages?.length) {
+    appendSystemMsg('👋 Hi! How can we help you today?');
+  }
+}
+
+function appendChatMsg(msg) {
+  const el = document.getElementById('chatMessages');
+  const isMe = msg.userId === me?.id;
+  const div = document.createElement('div');
+  div.style.cssText = `display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};`;
+  const bubble = document.createElement('div');
+  bubble.style.cssText = `max-width:80%;padding:8px 12px;border-radius:${isMe?'12px 12px 4px 12px':'12px 12px 12px 4px'};font-size:13px;line-height:1.5;` +
+    (isMe ? 'background:var(--accent);color:#fff;' : 'background:var(--surface2);border:1px solid var(--border2);color:var(--text);');
+  bubble.textContent = msg.message;
+  const meta = document.createElement('div');
+  meta.style.cssText = 'font-size:10px;color:var(--text-3);margin-top:2px;';
+  meta.textContent = (msg.role==='admin'?'🎧 Support':'') + ' ' + new Date(msg.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  div.appendChild(bubble); div.appendChild(meta);
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function appendSystemMsg(text) {
+  const el = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:11px;color:var(--text-3);padding:4px;';
+  div.textContent = text;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendChatMsg() {
+  const input = document.getElementById('chatInput');
+  const msg   = input.value.trim();
+  if (!msg || !chatSession) return;
+  input.value = '';
+  const { ok, data } = await apiFetch('/api/chat/messages/' + chatSession.sessionId, {
+    method: 'POST', body: JSON.stringify({ message: msg })
+  });
+  if (ok) appendChatMsg(data);
+}
+
+</script>
+</body>
+</html>

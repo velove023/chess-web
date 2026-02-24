@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Beat The Engine — Admin CMS</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/i18n.js"></script>
+<link rel="stylesheet" href="/style.css">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--accent:#e94560;}
+*{box-sizing:border-box;}
+body{background:var(--bg);color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;margin:0;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.btn{border:none;border-radius:8px;cursor:pointer;font-weight:600;padding:7px 14px;font-size:13px;transition:.15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{filter:brightness(1.1);}
+.btn-sec{background:transparent;color:#94a3b8;border:1px solid var(--border);}.btn-sec:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:#dc2626;color:#fff;}.btn-danger:hover{background:#b91c1c;}
+.btn-success{background:#16a34a;color:#fff;}.btn-success:hover{background:#15803d;}
+.btn-warn{background:#d97706;color:#fff;}.btn-warn:hover{background:#b45309;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+input,select,textarea{background:#0f172a;border:1px solid var(--border);border-radius:8px;color:#e2e8f0;padding:8px 12px;width:100%;font-family:inherit;font-size:13px;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);}
+.sidebar-link{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;cursor:pointer;transition:.15s;color:#94a3b8;font-size:13px;font-weight:500;}
+.sidebar-link:hover,.sidebar-link.active{background:rgba(233,69,96,.12);color:var(--accent);}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:#14532d;color:#4ade80;}
+.badge-red{background:#450a0a;color:#f87171;}
+.badge-yellow{background:#451a03;color:#fbbf24;}
+.badge-blue{background:#172554;color:#60a5fa;}
+.badge-purple{background:#3b0764;color:#c084fc;}
+.badge-gray{background:#1e293b;color:#94a3b8;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 12px;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:9px 12px;font-size:13px;border-bottom:1px solid rgba(51,65,85,.4);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal-overlay.open{display:flex;}
+.risk-clean{color:#4ade80;font-weight:600;}
+.risk-low{color:#fbbf24;font-weight:600;}
+.risk-medium{color:#f97316;font-weight:600;}
+.risk-high{color:#f87171;font-weight:600;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:2px;}
+.empty-state{text-align:center;padding:32px 16px;color:#475569;font-size:13px;}
+.sec-save-btn{transition:opacity .2s,background .15s;}
+.sec-save-btn:disabled{opacity:.4;cursor:default;filter:none;}
+/* Pages CMS */
+#tab-pages .page-editor-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+#tab-pages .page-tab-btn{padding:8px 20px;border-radius:8px;border:1px solid #334155;background:transparent;color:#94a3b8;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+#tab-pages .page-tab-btn.active{background:#e94560;border-color:#e94560;color:#fff;}
+#tab-pages .page-section-card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+#tab-pages .page-section-card label{font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px;}
+#tab-pages textarea{width:100%;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:13px;line-height:1.6;padding:10px 12px;resize:vertical;font-family:inherit;min-height:80px;}
+#tab-pages input[type=text]{width:100%;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:13px;padding:8px 12px;font-family:inherit;}
+#tab-pages .section-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;}
+#tab-pages .add-section-btn{background:transparent;border:1px dashed #334155;color:#64748b;border-radius:8px;padding:10px;width:100%;font-size:13px;cursor:pointer;transition:all .15s;margin-top:4px;}
+#tab-pages .add-section-btn:hover{border-color:#e94560;color:#e94560;}
+#tab-pages .del-section-btn{background:transparent;border:1px solid #7f1d1d;color:#f87171;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;}
+#tab-pages .move-btn{background:transparent;border:1px solid #334155;color:#64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;}
+.pages-save-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.pages-save-msg{font-size:12px;color:#4ade80;display:none;}
+.pages-err-msg{font-size:12px;color:#f87171;}
+.stat-row,.value-row,.team-row{display:grid;gap:10px;margin-bottom:10px;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;}
+.stat-row{grid-template-columns:1fr 2fr auto;align-items:center;}
+.value-row{grid-template-columns:80px 1fr 2fr auto;align-items:start;}
+.team-row{grid-template-columns:60px 1fr 1fr auto;align-items:start;}
+.row-del{background:transparent;border:1px solid #7f1d1d;color:#f87171;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap;}
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border);font-size:13px;color:#64748b;}
+.pagination button{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:#94a3b8;cursor:pointer;font-size:12px;}
+.pagination button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.pagination button:disabled{opacity:.3;cursor:default;}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div id="loginScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div class="card" style="padding:32px;width:100%;max-width:340px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:48px;margin-bottom:8px;">♟</div>
+      <h1 style="font-size:20px;font-weight:700;color:#fff;">Beat The Engine Admin</h1>
+      <p style="color:#64748b;font-size:13px;margin-top:4px;">Content Management System</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="loginUser" type="text" placeholder="Admin username" value="admin">
+      <input id="loginPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+      <div style="color:#f87171;font-size:12px;display:none;" id="loginErr"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;" onclick="doAdminLogin()">Login to Admin Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="adminPanel" style="min-height:100vh;display:none;flex-direction:row;">
+
+  <!-- Sidebar -->
+  <aside style="width:220px;min-height:100vh;background:#0d1526;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;">
+    <div style="padding:16px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:24px;">♟</span>
+      <span style="font-weight:700;color:#fff;font-size:14px;">Admin CMS</span>
+    </div>
+    <nav style="flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;">
+      <div class="sidebar-link active" id="nav-dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+      <div class="sidebar-link" id="nav-users" onclick="switchTab('users')">👥 Users</div>
+      <div class="sidebar-link" id="nav-gamelogs" onclick="switchTab('gamelogs')">📋 Game Logs</div>
+      <div class="sidebar-link" id="nav-anticheat" onclick="switchTab('anticheat')">🛡 Anti-Cheat</div>
+      <div class="sidebar-link" id="nav-articles" onclick="switchTab('articles')">📝 Articles CMS</div>
+      <div class="sidebar-link" id="nav-leaderboard" onclick="switchTab('leaderboard')">🏆 Leaderboard</div>
+      <div class="sidebar-link" id="nav-chat" onclick="switchTab('chat')" style="position:relative;">
+        💬 Live Chat
+        <span id="nav-chat-badge" style="display:none;margin-left:auto;background:#e94560;color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:1px 6px;">0</span>
+      </div>
+      <div class="sidebar-link" id="nav-settings" onclick="switchTab('settings')">⚙️ Settings</div>
+      <div class="sidebar-link" id="nav-pages" onclick="switchTab('pages')">📄 Pages</div>
+    </nav>
+    <div style="padding:12px;border-top:1px solid #334155;">
+      <div style="font-size:11px;color:#475569;margin-bottom:8px;padding:0 4px;" id="adminWho"></div>
+      <button class="btn btn-sec" style="width:100%;justify-content:center;font-size:12px;" onclick="doAdminLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main style="margin-left:220px;flex:1;padding:24px;overflow-x:hidden;">
+
+    <!-- DASHBOARD -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:20px;">📊 Dashboard</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div class="stat-card"><div style="color:#64748b;font-size:11px;margin-bottom:4px;">Total Users</div><div style="font-size:28px;font-weight:900;color:#fff;" id="dStat-users">—</div></div>
+        <div class="stat-card"><div style="color:#64748b;font-size:11px;margin-bottom:4px;">Games Today</div><div style="font-size:28px;font-weight:900;color:#4ade80;" id="dStat-games">—</div></div>
+        <div class="stat-card"><div style="color:#64748b;font-size:11px;margin-bottom:4px;">Anomalies</div><div style="font-size:28px;font-weight:900;color:#f87171;" id="dStat-anomalies">—</div></div>
+        <div class="stat-card"><div style="color:#64748b;font-size:11px;margin-bottom:4px;">Articles</div><div style="font-size:28px;font-weight:900;color:#fbbf24;" id="dStat-articles">—</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card" style="padding:16px;">
+          <h3 style="font-weight:600;font-size:13px;margin-bottom:12px;">🏆 Current Leaderboard</h3>
+          <div id="d-leaderboard"></div>
+        </div>
+        <div class="card" style="padding:16px;">
+          <h3 style="font-weight:600;font-size:13px;margin-bottom:12px;">⚡ Recent Games</h3>
+          <div id="d-recentGames"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-panel" id="tab-users">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:20px;font-weight:700;">👥 User Management</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="text" style="width:220px;" placeholder="🔍 Search username / IP…" oninput="filterUsers(this.value)">
+          <button class="btn btn-primary btn-sm" onclick="openAddUser()">➕ Add User</button>
+        </div>
+      </div>
+      <div class="card" style="overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th>
+              <th>IP Address</th><th>Daily Games</th><th>Joined</th><th>Action</th>
+            </tr></thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME LOGS -->
+    <div class="tab-panel" id="tab-gamelogs">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:20px;font-weight:700;">📋 Game Logs</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="gl-tc-filter" onchange="loadGameLogs()" style="width:auto;font-size:12px;padding:5px 8px;">
+            <option value="">All Time Controls</option>
+            <option value="bullet">Bullet</option>
+            <option value="blitz">Blitz</option>
+            <option value="rapid">Rapid</option>
+          </select>
+          <span style="font-size:12px;color:#64748b;" id="gl-pagination-info"></span>
+        </div>
+      </div>
+      <div class="card" style="overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Player</th><th>Color</th><th>TC</th><th>Result</th>
+              <th>Accuracy</th><th>Perf Score</th><th>Quality</th><th>Tab Switch</th><th>Played At</th>
+            </tr></thead>
+            <tbody id="gamelogsTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="gl-pagination"></div>
+      </div>
+    </div>
+
+    <!-- ANTI-CHEAT -->
+    <div class="tab-panel" id="tab-anticheat">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:12px;">🛡 Anti-Cheat Monitor</h2>
+      <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:14px;margin-bottom:20px;">
+        <div style="color:#f87171;font-weight:600;font-size:13px;margin-bottom:4px;">⚠️ Flagged Games</div>
+        <div style="color:#64748b;font-size:12px;">Triggered by: PS &gt; 95% · Tab switching · Inhuman timing · Instant moves · Suspicious eval data</div>
+      </div>
+      <div class="card" style="overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>Player</th><th>Color</th><th>Perf Score</th><th>Accuracy</th>
+              <th>Risk</th><th>Flags</th><th>Tab Switch</th><th>IP</th><th>Played At</th><th>Action</th>
+            </tr></thead>
+            <tbody id="anticheatTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARTICLES CMS -->
+    <div class="tab-panel" id="tab-articles">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:20px;font-weight:700;">📝 Articles CMS</h2>
+        <button class="btn btn-primary" onclick="openArticleModal()">+ New Article</button>
+      </div>
+      <div class="card" style="overflow:hidden;margin-bottom:16px;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Title</th><th>Slug</th><th>Category</th><th>Status</th><th>Created</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="articlesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="background:#1e293b;border-radius:10px;padding:14px;font-size:12px;color:#64748b;">
+        💡 <strong style="color:#e2e8f0;">SEO tips:</strong> Keep titles under 70 characters · Write 300+ words · Use category tags · Include keywords naturally.
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="tab-panel" id="tab-leaderboard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-size:20px;font-weight:700;">🏆 Weekly Leaderboard</h2>
+        <button class="btn btn-danger" onclick="confirmReset()">🔄 Weekly Reset</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card" style="padding:16px;">
+          <h3 style="font-weight:600;font-size:13px;margin-bottom:12px;">Current Week</h3>
+          <div id="lb-current"></div>
+        </div>
+        <div class="card" style="padding:16px;">
+          <h3 style="font-weight:600;font-size:13px;margin-bottom:12px;">Archive</h3>
+          <div id="lb-archive" style="max-height:380px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE CHAT -->
+    <div class="tab-panel" id="tab-chat">
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;">💬 Customer Support Chat</h2>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:16px;height:calc(100vh - 140px);">
+        <!-- Session list -->
+        <div class="card" style="overflow:hidden;display:flex;flex-direction:column;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:700;">Sessions</span>
+            <select id="chatFilter" onchange="filterChatSessions()" style="font-size:11px;padding:3px 6px;width:auto;">
+              <option value="">All</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div id="chatSessionList" style="overflow-y:auto;flex:1;"></div>
+        </div>
+        <!-- Chat area -->
+        <div class="card" style="overflow:hidden;display:flex;flex-direction:column;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;" id="chatAreaHeader">
+            <span style="color:#64748b;font-size:13px;">Select a session to start chatting</span>
+          </div>
+          <div id="adminChatMessages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="padding:10px 14px;border-top:1px solid var(--border);display:none;gap:8px;" id="adminChatInput">
+            <input id="adminMsgInput" type="text" placeholder="Type a reply…" style="flex:1;" onkeydown="if(event.key==='Enter')adminSendMsg()">
+            <button class="btn btn-primary btn-sm" onclick="adminSendMsg()">Send ↑</button>
+            <button class="btn btn-danger btn-sm" onclick="closeSession()" title="Close this chat">✕ Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="tab-panel" id="tab-settings">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:20px;font-weight:700;">⚙️ Settings</h2>
+        <span style="font-size:11px;color:#475569;">Each section has its own Save button — changes are isolated.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+        <!-- Game Rules -->
+        <div class="card" style="padding:20px;" id="sec-game">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#e94560;">🎮 Game Rules</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-game" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-game" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-game" onclick="saveSection('game')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Controls gameplay limits and rewards</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Max scored games per day <span style="color:#64748b;font-weight:400;">(1–100)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Games beyond this limit don't affect the leaderboard</p>
+              <input type="number" id="cfg-maxDailyScoredGames" min="1" max="100" oninput="markDirty('game')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Quest game target <span style="color:#64748b;font-weight:400;">(1–10)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Games needed to trigger the daily quest bonus</p>
+              <input type="number" id="cfg-questGameTarget" min="1" max="10" oninput="markDirty('game')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Quest bonus points <span style="color:#64748b;font-weight:400;">(0–500)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Bonus awarded on quest completion</p>
+              <input type="number" id="cfg-questBonusAmount" min="0" max="500" oninput="markDirty('game')">
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Engine -->
+        <div class="card" style="padding:20px;" id="sec-engine">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#38bdf8;">🤖 AI Engine</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-engine" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-engine" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-engine" onclick="saveSection('engine')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Stockfish search depth per time control — higher = stronger but slower</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">⚡ Bullet depth <span style="color:#64748b;font-weight:400;">(5–20)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Fast response is critical. Recommended: 14</p>
+              <input type="number" id="cfg-stockfishDepthBullet" min="5" max="20" oninput="markDirty('engine')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">🔥 Blitz depth <span style="color:#64748b;font-weight:400;">(5–20)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Balanced strength and speed. Recommended: 16</p>
+              <input type="number" id="cfg-stockfishDepthBlitz" min="5" max="20" oninput="markDirty('engine')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">🐢 Rapid depth <span style="color:#64748b;font-weight:400;">(5–20)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Strongest setting. Recommended: 18</p>
+              <input type="number" id="cfg-stockfishDepthRapid" min="5" max="20" oninput="markDirty('engine')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">🔧 Fallback depth <span style="color:#64748b;font-weight:400;">(5–20)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Used if time control depth is not set. Recommended: 14</p>
+              <input type="number" id="cfg-stockfishDepth" min="5" max="20" oninput="markDirty('engine')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Eval Engine -->
+        <div class="card" style="padding:20px;" id="sec-eval">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#a78bfa;">🔬 Eval Engine</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-eval" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-eval" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-eval" onclick="saveSection('eval')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Stockfish depth khusus untuk kalkulasi eval bar &amp; akurasi — berjalan di worker terpisah sehingga tidak mengganggu engine bermain. Bisa lebih tinggi dari Engine depth.</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">⚡ Bullet eval depth <span style="color:#64748b;font-weight:400;">(5–30)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Default: 16. Lebih tinggi = akurasi lebih presisi, sedikit delay setelah move.</p>
+              <input type="number" id="cfg-stockfishEvalDepthBullet" min="5" max="30" oninput="markDirty('eval')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">🔥 Blitz eval depth <span style="color:#64748b;font-weight:400;">(5–30)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Default: 18. Seimbang antara kecepatan dan presisi.</p>
+              <input type="number" id="cfg-stockfishEvalDepthBlitz" min="5" max="30" oninput="markDirty('eval')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">🐢 Rapid eval depth <span style="color:#64748b;font-weight:400;">(5–30)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Default: 20. Setting paling akurat, cocok karena tempo lebih lambat.</p>
+              <input type="number" id="cfg-stockfishEvalDepthRapid" min="5" max="30" oninput="markDirty('eval')">
+            </div>
+            <div style="background:#1e293b;border-radius:8px;padding:10px 12px;font-size:11px;color:#64748b;line-height:1.6;">
+              💡 <strong style="color:#a78bfa;">Tips:</strong> Eval depth idealnya 2–4 lebih tinggi dari Engine depth.<br>
+              Contoh: Engine Blitz depth 16 → Eval Blitz depth 18–20.<br>
+              Terlalu tinggi (25+) bisa memperlambat tampilan eval bar setelah setiap move.
+            </div>
+          </div>
+        </div>
+
+        <!-- Anti-Cheat -->
+        <div class="card" style="padding:20px;" id="sec-anticheat">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#f97316;">🛡️ Anti-Cheat</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-anticheat" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-anticheat" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-anticheat" onclick="saveSection('anticheat')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Thresholds that trigger suspicious activity flags</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Flag PS above <span style="color:#64748b;font-weight:400;">(%)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Performance Score above this triggers HIGH_PS flag (50–100)</p>
+              <input type="number" id="cfg-flagPsAbove" min="50" max="100" oninput="markDirty('anticheat')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Instant moves threshold <span style="color:#64748b;font-weight:400;">(ms)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Avg move below this triggers INSTANT_MOVES flag (50–500)</p>
+              <input type="number" id="cfg-instantMovesMs" min="50" max="500" oninput="markDirty('anticheat')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Inhuman timing threshold <span style="color:#64748b;font-weight:400;">(ms)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Avg move below this with low variance triggers INHUMAN_TIMING</p>
+              <input type="number" id="cfg-inhumanTimingMs" min="100" max="1000" oninput="markDirty('anticheat')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Max accounts per IP <span style="color:#64748b;font-weight:400;">(1–20)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Registration attempts beyond this from same IP are rejected</p>
+              <input type="number" id="cfg-maxAccountsPerIp" min="1" max="20" oninput="markDirty('anticheat')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating Engine -->
+        <div class="card" style="padding:20px;" id="sec-rating">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#fbbf24;">📈 Rating Engine</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-rating" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-rating" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-rating" onclick="saveSection('rating')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Controls how points are calculated per game result</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">K-Factor <span style="color:#64748b;font-weight:400;">(multiplier, e.g. 0.5)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Base change = performance_score × K-Factor</p>
+              <input type="number" id="cfg-ratingKFactor" min="0.1" max="5" step="0.1" oninput="markDirty('rating')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Draw Factor <span style="color:#64748b;font-weight:400;">(0–1)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Draw points = base × draw factor</p>
+              <input type="number" id="cfg-ratingDrawFactor" min="0" max="1" step="0.05" oninput="markDirty('rating')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Loss Factor <span style="color:#64748b;font-weight:400;">(0–2)</span></label>
+              <p style="font-size:11px;color:#64748b;margin-bottom:5px;">Loss deduction = base × loss factor (rating floor = 0)</p>
+              <input type="number" id="cfg-ratingLossFactor" min="0" max="2" step="0.05" oninput="markDirty('rating')">
+            </div>
+          </div>
+        </div>
+
+        <!-- PS Weights -->
+        <div class="card" style="padding:20px;" id="sec-weights">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#60a5fa;">⚖️ PS Weights</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-weights" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-weights" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-weights" onclick="saveSection('weights')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Result + Accuracy + Time must equal exactly <strong style="color:#e2e8f0;">1.00</strong> per time control</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <!-- Bullet -->
+            <div style="background:#0f172a;border-radius:8px;padding:10px 12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-weight:500;">⚡ Bullet</span>
+                <span id="bulletSum" style="font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;background:#1e293b;color:#64748b;">—</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Result</label>
+                  <input type="number" id="w-bullet-result" step="0.01" min="0" max="1" oninput="updateWeightSum('bullet');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Accuracy</label>
+                  <input type="number" id="w-bullet-accuracy" step="0.01" min="0" max="1" oninput="updateWeightSum('bullet');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Time</label>
+                  <input type="number" id="w-bullet-time" step="0.01" min="0" max="1" oninput="updateWeightSum('bullet');markDirty('weights')"></div>
+              </div>
+            </div>
+            <!-- Blitz -->
+            <div style="background:#0f172a;border-radius:8px;padding:10px 12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-weight:500;">🔥 Blitz</span>
+                <span id="blitzSum" style="font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;background:#1e293b;color:#64748b;">—</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Result</label>
+                  <input type="number" id="w-blitz-result" step="0.01" min="0" max="1" oninput="updateWeightSum('blitz');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Accuracy</label>
+                  <input type="number" id="w-blitz-accuracy" step="0.01" min="0" max="1" oninput="updateWeightSum('blitz');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Time</label>
+                  <input type="number" id="w-blitz-time" step="0.01" min="0" max="1" oninput="updateWeightSum('blitz');markDirty('weights')"></div>
+              </div>
+            </div>
+            <!-- Rapid -->
+            <div style="background:#0f172a;border-radius:8px;padding:10px 12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-weight:500;">⏱ Rapid</span>
+                <span id="rapidSum" style="font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;background:#1e293b;color:#64748b;">—</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Result</label>
+                  <input type="number" id="w-rapid-result" step="0.01" min="0" max="1" oninput="updateWeightSum('rapid');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Accuracy</label>
+                  <input type="number" id="w-rapid-accuracy" step="0.01" min="0" max="1" oninput="updateWeightSum('rapid');markDirty('weights')"></div>
+                <div><label style="font-size:10px;color:#64748b;display:block;margin-bottom:3px;">Time</label>
+                  <input type="number" id="w-rapid-time" step="0.01" min="0" max="1" oninput="updateWeightSum('rapid');markDirty('weights')"></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#475569;padding:0 2px;">💡 Example: Result 0.60 + Accuracy 0.10 + Time 0.30 = 1.00 ✓</div>
+          </div>
+        </div>
+
+        <!-- AdSense -->
+        <div class="card" style="padding:20px;" id="sec-adsense">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#4ade80;">💰 AdSense</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-adsense" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-adsense" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-adsense" onclick="saveSection('adsense')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Google AdSense slot IDs — saved to server config</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Publisher ID</label>
+              <input type="text" id="cfg-adsense-publisherId" placeholder="ca-pub-XXXXXXXXXXXXXXXXX" oninput="markDirty('adsense')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Banner Slot <span style="color:#475569;font-weight:400;">(728×90 / 320×50)</span></label>
+              <input type="text" id="cfg-adsense-bannerSlot" placeholder="Ad Unit Slot ID" oninput="markDirty('adsense')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">In-feed Slot <span style="color:#475569;font-weight:400;">(leaderboard area)</span></label>
+              <input type="text" id="cfg-adsense-infeedSlot" placeholder="Ad Unit Slot ID" oninput="markDirty('adsense')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Anchor Slot <span style="color:#475569;font-weight:400;">(sticky footer)</span></label>
+              <input type="text" id="cfg-adsense-anchorSlot" placeholder="Ad Unit Slot ID" oninput="markDirty('adsense')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Branding -->
+        <div class="card" style="padding:20px;" id="sec-branding">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <h3 style="font-weight:600;color:#c084fc;">🎨 Branding</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="saved-branding" style="font-size:11px;color:#4ade80;display:none;">✅ Saved</span>
+              <span id="err-branding" style="font-size:11px;color:#f87171;display:none;"></span>
+              <button class="btn btn-primary btn-sm sec-save-btn" id="btn-branding" onclick="saveSection('branding')" disabled>Save</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin-bottom:14px;">Site name and tagline shown to all users</p>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Site Name <span style="color:#64748b;font-weight:400;">(max 80 chars)</span></label>
+              <input type="text" id="cfg-siteName" maxlength="80" oninput="markDirty('branding')">
+            </div>
+            <div>
+              <label style="color:#cbd5e1;display:block;margin-bottom:4px;font-weight:500;">Tagline <span style="color:#64748b;font-weight:400;">(max 120 chars)</span></label>
+              <input type="text" id="cfg-siteTagline" maxlength="120" oninput="markDirty('branding')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Server Status -->
+        <div class="card" style="padding:20px;">
+          <h3 style="font-weight:600;margin-bottom:16px;">📊 Server Status</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94a3b8;">
+            <div style="display:flex;justify-content:space-between;"><span>Socket.io</span><span style="color:#4ade80;" id="socketStatus">Connected</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Database</span><span style="color:#fff;">SQLite WAL</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Engine</span><span style="color:#fff;">Stockfish WASM</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Auth</span><span style="color:#fff;">JWT 30d expiry</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Weekly Reset</span><span style="color:#fff;">Monday 00:00 auto</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Game Log Cap</span><span style="color:#fff;">5,000 per user</span></div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Last Config Save</span><span style="color:#fff;font-size:12px;" id="cfgUpdatedAt">—</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Saved By</span><span style="color:#fff;" id="cfgUpdatedBy">—</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGES CMS -->
+    <div class="tab-panel" id="tab-pages">
+      <div class="pages-save-bar">
+        <div>
+          <h2 style="font-size:20px;font-weight:700;">📄 Pages CMS</h2>
+          <p style="font-size:12px;color:#64748b;margin-top:2px;">Edit Privacy Policy, Terms of Service, and About Us. Changes take effect immediately.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="pages-save-msg" id="pages-save-msg">✅ Saved!</span>
+          <span class="pages-err-msg" id="pages-err-msg"></span>
+          <button class="btn btn-sec btn-sm" onclick="previewPage()">👁 Preview</button>
+          <button class="btn btn-primary" id="pages-save-btn" onclick="savePage()">Save Changes</button>
+        </div>
+      </div>
+      <div class="page-editor-tabs">
+        <button class="page-tab-btn active" data-tab="privacy" onclick="switchPageTab('privacy')">🔒 Privacy Policy</button>
+        <button class="page-tab-btn" data-tab="terms" onclick="switchPageTab('terms')">⚖️ Terms of Service</button>
+        <button class="page-tab-btn" data-tab="about" onclick="switchPageTab('about')">⚔️ About Us</button>
+      </div>
+      <div id="pagesEditorBody">
+        <div style="padding:60px;text-align:center;color:#475569;">Loading pages…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- Article Modal -->
+<div class="modal-overlay" id="articleModal">
+  <div class="card" style="padding:24px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;">
+    <h2 style="font-size:16px;font-weight:700;margin-bottom:16px;" id="articleModalTitle">New Article</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">
+          Title <span style="color:#475569;">(max 70 chars for SEO)</span>
+          <span id="titleCharCount" style="margin-left:8px;color:#f87171;">0/70</span>
+        </label>
+        <input id="art-title" type="text" maxlength="100" placeholder="e.g. 5 Opening Principles Every Beginner Must Know" oninput="onTitleInput()">
+      </div>
+      <div>
+        <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">
+          Slug <span id="slugHint" style="color:#475569;">(auto-generated, editable)</span>
+        </label>
+        <input id="art-slug" type="text" placeholder="e.g. 5-opening-principles-every-beginner" oninput="onSlugInput()" style="font-family:monospace;font-size:12px;">
+        <div id="slugPreview" style="font-size:11px;color:#475569;margin-top:4px;">/articles/<span id="slugPreviewVal">—</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Category</label>
+          <select id="art-category">
+            <option value="openings">Openings</option>
+            <option value="strategy">Strategy</option>
+            <option value="tactics">Tactics</option>
+            <option value="endgame">Endgame</option>
+            <option value="beginner">Beginner</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Status</label>
+          <select id="art-published">
+            <option value="true">Published</option>
+            <option value="false">Draft</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">
+          Content <span style="color:#475569;">(300+ words recommended)</span>
+          <span id="wordCountBadge" style="margin-left:8px;color:#f87171;">0 words</span>
+        </label>
+        <textarea id="art-content" rows="14" placeholder="Write your article here…" oninput="updateWordCount()"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-sec" onclick="closeModal('articleModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveArticle()">Save Article</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="card" style="padding:24px;width:100%;max-width:340px;">
+    <h2 style="font-size:16px;font-weight:700;margin-bottom:8px;" id="confirmTitle">Confirm</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:20px;" id="confirmMsg"></p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-sec" style="flex:1;justify-content:center;" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center;" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Detail Modal -->
+<div class="modal-overlay" id="userDetailModal">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h3 style="font-size:16px;font-weight:700;" id="udUsername">User Detail</h3>
+      <button class="btn btn-sec btn-sm" onclick="closeModal('userDetailModal')">✕ Close</button>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;padding:14px;background:#0f172a;border-radius:10px;margin-bottom:16px;">
+      <div style="width:52px;height:52px;border-radius:10px;background:rgba(233,69,96,.15);border:1px solid rgba(233,69,96,.3);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#e94560;" id="udAvatar">?</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:15px;" id="udName">—</div>
+        <div style="font-size:12px;color:#64748b;" id="udEmail">—</div>
+        <div style="font-size:12px;color:#64748b;" id="udMeta">—</div>
+      </div>
+      <div>
+        <span class="badge" id="udRoleBadge">user</span>
+        <span class="badge" id="udStatusBadge" style="margin-left:4px;">active</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;">
+      <div class="stat-card" style="text-align:center;padding:12px;">
+        <div style="font-size:20px;font-weight:700;" id="udTotalGames">0</div>
+        <div style="font-size:10px;color:#64748b;text-transform:uppercase;">Games</div>
+      </div>
+      <div class="stat-card" style="text-align:center;padding:12px;">
+        <div style="font-size:20px;font-weight:700;color:#22c55e;" id="udWinRate">0%</div>
+        <div style="font-size:10px;color:#64748b;text-transform:uppercase;">Win Rate</div>
+      </div>
+      <div class="stat-card" style="text-align:center;padding:12px;">
+        <div style="font-size:20px;font-weight:700;color:#e94560;" id="udAvgPS">—</div>
+        <div style="font-size:10px;color:#64748b;text-transform:uppercase;">Avg PS</div>
+      </div>
+      <div class="stat-card" style="text-align:center;padding:12px;">
+        <div style="font-size:20px;font-weight:700;color:#f59e0b;" id="udTotalPts">0</div>
+        <div style="font-size:10px;color:#64748b;text-transform:uppercase;">Points</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <div style="flex:1;text-align:center;padding:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:8px;">
+        <div style="font-size:18px;font-weight:700;color:#22c55e;" id="udWins">0</div>
+        <div style="font-size:10px;color:#64748b;">WINS</div>
+      </div>
+      <div style="flex:1;text-align:center;padding:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;">
+        <div style="font-size:18px;font-weight:700;color:#f59e0b;" id="udDraws">0</div>
+        <div style="font-size:10px;color:#64748b;">DRAWS</div>
+      </div>
+      <div style="flex:1;text-align:center;padding:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;">
+        <div style="font-size:18px;font-weight:700;color:#ef4444;" id="udLosses">0</div>
+        <div style="font-size:10px;color:#64748b;">LOSSES</div>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Recent Games (from Game Logs)</div>
+      <div id="udRecentGames" style="font-size:12px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;padding-top:14px;border-top:1px solid #334155;flex-wrap:wrap;">
+      <button class="btn btn-warn" onclick="openEditUser()" id="udEditBtn">✏️ Edit User</button>
+      <button class="btn btn-sec" id="udBanBtn" onclick="udToggleBan()">Ban</button>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);" id="udDeleteBtn" onclick="udDeleteUser()">🗑 Delete User</button>
+      <button class="btn btn-primary btn-sm" onclick="openChatWithUser()" style="margin-left:auto;">💬 Chat with User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="addUserModal">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;width:100%;max-width:420px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h3 style="font-size:16px;font-weight:700;">➕ Add New User</h3>
+      <button class="btn btn-sec btn-sm" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Username</label>
+      <input type="text" id="auUsername" placeholder="3–24 chars, letters/numbers/underscore">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Email Address</label>
+      <input type="email" id="auEmail" placeholder="user@example.com">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Password</label>
+      <input type="password" id="auPassword" placeholder="Min. 6 characters">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Role</label>
+      <select id="auRole" style="width:auto;">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:#f87171;margin-bottom:10px;" id="auErr"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sec" style="flex:1;justify-content:center;" onclick="closeModal('addUserModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveAddUser()" id="auSubmitBtn">Create User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-overlay" id="editUserModal">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;width:100%;max-width:420px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h3 style="font-size:16px;font-weight:700;">✏️ Edit User: <span id="euUsername"></span></h3>
+      <button class="btn btn-sec btn-sm" onclick="closeModal('editUserModal')">✕</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Email Address</label>
+      <input type="email" id="euEmail" placeholder="user@example.com">
+      <div style="font-size:11px;color:#64748b;margin-top:3px;">Leave blank to keep current email</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">New Password</label>
+      <input type="password" id="euPassword" placeholder="Leave blank to keep current">
+      <div style="font-size:11px;color:#64748b;margin-top:3px;">Min. 6 characters</div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">Role</label>
+      <select id="euRole" style="width:auto;">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:#f87171;margin-bottom:10px;" id="euErr"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sec" style="flex:1;justify-content:center;" onclick="closeModal('editUserModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveEditUser()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────────────────────────
+let adminToken = localStorage.getItem('admin_token') || null;
+let allUsers   = [];
+let editingArticleId = null;
+let currentDetailUser = null;
+
+// ── SOCKET ─────────────────────────────────────────────────────
+const socket = io({ auth: { token: adminToken || '' } });
+socket.on('connect',    () => { const el = document.getElementById('socketStatus'); if(el){ el.textContent='Connected'; el.style.color='#4ade80'; } });
+socket.on('disconnect', () => { const el = document.getElementById('socketStatus'); if(el){ el.textContent='Disconnected'; el.style.color='#f87171'; } });
+socket.on('leaderboard_update', data => {
+  renderMiniLB('d-leaderboard', data);
+  renderMiniLB('lb-current', data);
+});
+socket.on('admin_new_chat', session => {
+  chatSessions.unshift({ ...session, unread: 0 });
+  renderChatSessions();
+  updateChatBadge();
+});
+
+// ── CORE API ───────────────────────────────────────────────────
+// FIX: unified signature (url, opts={}) — always pass opts object
+function authH() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken }; }
+
+async function api(url, opts = {}) {
+  try {
+    const r = await fetch(url, { ...opts, headers: { ...authH(), ...(opts.headers || {}) } });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  } catch(e) {
+    return { ok: false, status: 0, data: { error: 'Network error' } };
+  }
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+});
+
+function showConfirm(title, msg, onOk, danger = true) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent   = msg;
+  const btn = document.getElementById('confirmOk');
+  btn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary') + ' flex-1 justify-center';
+  btn.onclick = () => { closeModal('confirmModal'); onOk(); };
+  openModal('confirmModal');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(msg, type = '') {
+  let t = document.getElementById('adminToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'adminToast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.borderColor = type === 'success' ? 'rgba(34,197,94,.4)' : type === 'error' ? 'rgba(233,69,96,.4)' : '#334155';
+  t.style.color = type === 'success' ? '#22c55e' : type === 'error' ? '#e94560' : '#e2e8f0';
+  t.style.opacity = '1';
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.style.opacity = '0', 2500);
+}
+
+// ── AUTH ───────────────────────────────────────────────────────
+async function doAdminLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl    = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+
+  const r = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+  const d = await r.json().catch(() => ({}));
+
+  if (!r.ok) { errEl.textContent = d.error || 'Login failed'; errEl.style.display = 'block'; return; }
+  if (d.role !== 'admin') { errEl.textContent = 'Not an admin account'; errEl.style.display = 'block'; return; }
+
+  adminToken = d.token;
+  localStorage.setItem('admin_token', adminToken);
+  showAdminPanel(d.username);
+}
+
+function showAdminPanel(username) {
+  document.getElementById('loginScreen').style.display = 'none';
+  const panel = document.getElementById('adminPanel');
+  panel.style.display = 'flex';
+  document.getElementById('adminWho').textContent = '🔑 ' + username;
+  socket.auth = { token: adminToken }; socket.disconnect().connect();
+  loadDashboard();
+  loadSettings();
+}
+
+function doAdminLogout() {
+  if (adminToken) {
+    fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + adminToken } });
+  }
+  adminToken = null;
+  localStorage.removeItem('admin_token');
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = '';
+}
+
+async function tryAutoLogin() {
+  if (!adminToken) return;
+  const r = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + adminToken } });
+  if (!r.ok) { localStorage.removeItem('admin_token'); adminToken = null; return; }
+  const d = await r.json().catch(() => ({}));
+  if (d.role !== 'admin') { localStorage.removeItem('admin_token'); adminToken = null; return; }
+  showAdminPanel(d.username);
+}
+tryAutoLogin();
+
+// ── TAB SWITCHING ──────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'dashboard')   loadDashboard();
+  if (name === 'users')       loadUsers();
+  if (name === 'gamelogs')    loadGameLogs();
+  if (name === 'anticheat')   loadAnticheat();
+  if (name === 'articles')    loadArticles();
+  if (name === 'leaderboard') loadLeaderboardAdmin();
+  if (name === 'settings')    loadSettings();
+  if (name === 'chat')        loadChatSessions();
+  if (name === 'pages')       loadPages();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────
+async function loadDashboard() {
+  const [users, logs, anomalies, articles] = await Promise.all([
+    api('/api/admin/users'),
+    api('/api/admin/gamelogs?per=20&page=1'),
+    api('/api/admin/anomalies'),
+    api('/api/admin/articles'),
+  ]);
+
+  document.getElementById('dStat-users').textContent     = users.ok ? users.data.length : '—';
+  document.getElementById('dStat-articles').textContent  = articles.ok ? articles.data.length : '—';
+  document.getElementById('dStat-anomalies').textContent = anomalies.ok ? anomalies.data.length : '—';
+
+  if (logs.ok) {
+    // FIX: server returns { games, pagination } not { items }
+    const games = logs.data.games || [];
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dStat-games').textContent = games.filter(g => (g.played_at || '').startsWith(today)).length;
+    const el = document.getElementById('d-recentGames');
+    el.innerHTML = games.slice(0, 6).map(g => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(51,65,85,.4);font-size:13px;">
+        <span style="color:#e2e8f0;font-weight:500;">${g.username}</span>
+        <span class="badge badge-gray">${g.time_control || '?'}</span>
+        <span style="color:${g.quality_color || '#94a3b8'};font-size:12px;">${g.quality_label || '—'}</span>
+        <span style="font-weight:700;color:var(--accent);">${g.performance_score ?? '—'}</span>
+      </div>`).join('') || '<div class="empty-state">No games yet</div>';
+  }
+}
+
+function renderMiniLB(elId, data) {
+  const medals = ['🥇', '🥈', '🥉'];
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = !data.length
+    ? '<div class="empty-state">No scores this week</div>'
+    : data.slice(0, 10).map((u, i) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;">
+        <span style="width:24px;text-align:center;">${i < 3 ? medals[i] : (u.rank || i+1)}</span>
+        <span style="flex:1;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.username}</span>
+        <span style="color:#64748b;font-size:12px;">${u.games}g</span>
+        <span style="font-weight:700;color:var(--accent);">${u.total_points ?? '—'}</span>
+      </div>`).join('');
+}
+
+// ── USERS ──────────────────────────────────────────────────────
+async function loadUsers() {
+  const { ok, data } = await api('/api/admin/users');
+  if (!ok) return;
+  // FIX: server returns snake_case — normalize for display
+  allUsers = data;
+  renderUsers(data);
+}
+
+function renderUsers(users) {
+  document.getElementById('usersTbody').innerHTML = !users.length
+    ? '<tr><td colspan="9" class="empty-state">No users found</td></tr>'
+    : users.map(u => `
+      <tr>
+        <td style="color:#64748b;font-size:12px;">#${u.id}</td>
+        <td style="font-weight:600;">${u.username}</td>
+        <td style="font-size:12px;color:#94a3b8;">${u.email || '—'}</td>
+        <td><span class="badge ${u.role === 'admin' ? 'badge-purple' : 'badge-blue'}">${u.role}</span></td>
+        <td><span class="badge ${u.banned ? 'badge-red' : 'badge-green'}">${u.banned ? 'Banned' : 'Active'}</span></td>
+        <td style="font-size:12px;color:#64748b;font-family:monospace;">${u.ip || '—'}</td>
+        <td style="text-align:center;">${u.daily_games || 0}</td>
+        <td style="font-size:12px;color:#64748b;">${(u.created_at || '').split('T')[0] || '—'}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-sec" onclick="viewUserDetail(${u.id})">👁 View</button>
+          ${u.role !== 'admin'
+            ? `<button class="btn btn-sm ${u.banned ? 'btn-success' : 'btn-danger'}" onclick="toggleBan(${u.id},'${u.username}',${!!u.banned})">${u.banned ? 'Unban' : 'Ban'}</button>
+               <button class="btn btn-sm" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);" onclick="deleteUser(${u.id},'${u.username}')">🗑 Delete</button>`
+            : '<span style="font-size:11px;color:#475569;align-self:center;">Protected</span>'}
+        </td>
+      </tr>`).join('');
+}
+
+function filterUsers(q) {
+  const f = q.toLowerCase();
+  renderUsers(allUsers.filter(u => u.username.toLowerCase().includes(f) || (u.ip || '').includes(f) || (u.email || '').toLowerCase().includes(f)));
+}
+
+async function toggleBan(id, username, banned) {
+  showConfirm(
+    (banned ? 'Unban' : 'Ban') + ' User',
+    `${banned ? 'Unban' : 'Ban'} user "${username}"?`,
+    async () => {
+      const { ok } = await api(`/api/admin/users/${id}/ban`, { method: 'POST' });
+      if (ok) { loadUsers(); loadDashboard(); showToast((banned ? 'Unbanned: ' : 'Banned: ') + username, 'success'); }
+    }
+  );
+}
+
+// ── USER DETAIL ────────────────────────────────────────────────
+// FIX: server has no GET /api/admin/users/:id — build from allUsers + gamelogs
+async function viewUserDetail(userId) {
+  // Find user from already loaded list or reload
+  let user = allUsers.find(u => u.id === userId);
+  if (!user) {
+    const { ok, data } = await api('/api/admin/users');
+    if (ok) { allUsers = data; user = data.find(u => u.id === userId); }
+  }
+  if (!user) return showToast('User not found', 'error');
+
+  currentDetailUser = user;
+
+  // Load user's games from game logs
+  const { ok: gOk, data: gData } = await api('/api/admin/gamelogs?per=100&page=1');
+  const userGames = (gOk ? (gData.games || []) : []).filter(g => g.user_id === userId);
+
+  const wins   = userGames.filter(g => g.result === 1).length;
+  const draws  = userGames.filter(g => g.result === 0.5).length;
+  const losses = userGames.filter(g => g.result === 0).length;
+  const avgPS  = userGames.length
+    ? Math.round(userGames.reduce((a, g) => a + (g.performance_score || 0), 0) / userGames.length * 10) / 10
+    : null;
+
+  // Weekly score for total points
+  const lb = await fetch('/api/leaderboard').then(r => r.json()).catch(() => []);
+  const ws = lb.find(r => r.user_id === userId);
+
+  document.getElementById('udUsername').textContent   = 'User: ' + user.username;
+  document.getElementById('udAvatar').textContent     = user.username.slice(0, 2).toUpperCase();
+  document.getElementById('udName').textContent       = user.username;
+  document.getElementById('udEmail').textContent      = user.email || '(no email)';
+  document.getElementById('udMeta').textContent       = 'Joined ' + (user.created_at || '?').split('T')[0] + ' · IP: ' + (user.ip || '—') + ' · Daily games: ' + (user.daily_games || 0);
+  document.getElementById('udRoleBadge').className   = 'badge ' + (user.role === 'admin' ? 'badge-purple' : 'badge-blue');
+  document.getElementById('udRoleBadge').textContent = user.role;
+  document.getElementById('udStatusBadge').className   = 'badge ' + (user.banned ? 'badge-red' : 'badge-green');
+  document.getElementById('udStatusBadge').textContent = user.banned ? 'Banned' : 'Active';
+
+  document.getElementById('udTotalGames').textContent = userGames.length;
+  document.getElementById('udWinRate').textContent    = userGames.length ? Math.round(wins / userGames.length * 100) + '%' : '0%';
+  document.getElementById('udAvgPS').textContent      = avgPS !== null ? avgPS : '—';
+  document.getElementById('udTotalPts').textContent   = ws ? ws.total_points : 0;
+  document.getElementById('udWins').textContent       = wins;
+  document.getElementById('udDraws').textContent      = draws;
+  document.getElementById('udLosses').textContent     = losses;
+
+  const QUAL_COLORS = { Legendary:'#ff6b6b',Brilliant:'#00bcd4',Excellent:'#4caf50',Good:'#8bc34a',Average:'#ffeb3b',Inaccurate:'#ff9800',Poor:'#f44336' };
+  document.getElementById('udRecentGames').innerHTML = !userGames.length
+    ? '<div style="color:#475569;padding:8px;">No games yet</div>'
+    : `<table style="width:100%;font-size:12px;"><thead><tr>
+        <th style="padding:4px 8px;color:#64748b;">Result</th>
+        <th style="padding:4px 8px;color:#64748b;">TC</th>
+        <th style="padding:4px 8px;color:#64748b;">Color</th>
+        <th style="padding:4px 8px;color:#64748b;">PS</th>
+        <th style="padding:4px 8px;color:#64748b;">Quality</th>
+        <th style="padding:4px 8px;color:#64748b;">Date</th>
+      </tr></thead><tbody>${userGames.slice(0, 10).map(g => {
+        const r  = g.result === 1 ? 'Win' : g.result === 0.5 ? 'Draw' : 'Loss';
+        const rc = g.result === 1 ? '#22c55e' : g.result === 0.5 ? '#f59e0b' : '#ef4444';
+        const qc = QUAL_COLORS[g.quality_label] || '#64748b';
+        return `<tr style="border-bottom:1px solid rgba(51,65,85,.4);">
+          <td style="padding:5px 8px;color:${rc};font-weight:600;">${r}</td>
+          <td style="padding:5px 8px;color:#94a3b8;">${g.time_control}</td>
+          <td style="padding:5px 8px;color:#94a3b8;">${g.player_color || '—'}</td>
+          <td style="padding:5px 8px;font-weight:600;color:#e94560;">${g.performance_score ?? '—'}</td>
+          <td style="padding:5px 8px;color:${qc};">${g.quality_label || '—'}</td>
+          <td style="padding:5px 8px;color:#64748b;">${(g.played_at || '').split('T')[0] || '—'}</td>
+        </tr>`;
+      }).join('')}</tbody></table>`;
+
+  const banBtn = document.getElementById('udBanBtn');
+  banBtn.textContent = user.banned ? 'Unban' : 'Ban';
+  banBtn.className   = 'btn ' + (user.banned ? 'btn-success' : 'btn-danger');
+  banBtn.disabled    = user.role === 'admin';
+  document.getElementById('udEditBtn').disabled   = user.role === 'admin';
+  // Sembunyikan tombol Delete untuk akun admin
+  document.getElementById('udDeleteBtn').style.display = user.role === 'admin' ? 'none' : '';
+
+  openModal('userDetailModal');
+}
+
+async function udToggleBan() {
+  if (!currentDetailUser) return;
+  const { ok } = await api('/api/admin/users/' + currentDetailUser.id + '/ban', { method: 'POST' });
+  if (ok) {
+    closeModal('userDetailModal');
+    loadUsers();
+    loadDashboard();
+    showToast('User status updated', 'success');
+  }
+}
+
+function openEditUser() {
+  if (!currentDetailUser) return;
+  document.getElementById('euUsername').textContent = currentDetailUser.username;
+  document.getElementById('euEmail').value          = currentDetailUser.email || '';
+  document.getElementById('euPassword').value       = '';
+  document.getElementById('euRole').value           = currentDetailUser.role;
+  document.getElementById('euErr').textContent      = '';
+  openModal('editUserModal');
+}
+
+// FIX: saveEditUser calls PUT /api/admin/users/:id — add this endpoint note
+// Server.js does NOT have this endpoint — we call ban only, for now save locally
+async function saveEditUser() {
+  if (!currentDetailUser) return;
+  const email    = document.getElementById('euEmail').value.trim();
+  const password = document.getElementById('euPassword').value;
+  const role     = document.getElementById('euRole').value;
+  const errEl    = document.getElementById('euErr');
+  errEl.textContent = '';
+
+  // Only ban toggle is available on server — for full edit, server.js needs PUT /api/admin/users/:id
+  // For now, handle role change via ban endpoint awareness and show message
+  if (password && password.length < 6) {
+    errEl.textContent = 'Password must be at least 6 characters';
+    return;
+  }
+
+  const payload = {};
+  if (email)    payload.email       = email;
+  if (password) payload.newPassword = password;
+  if (role)     payload.role        = role;
+
+  const { ok, data } = await api('/api/admin/users/' + currentDetailUser.id, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
+  if (ok) {
+    closeModal('editUserModal');
+    closeModal('userDetailModal');
+    loadUsers();
+    showToast('User updated successfully', 'success');
+  } else {
+    // Endpoint may not exist yet — show helpful message
+    errEl.textContent = data.error || 'PUT /api/admin/users/:id not implemented in server.js yet. Add this endpoint to enable full user editing.';
+  }
+}
+
+// ── ADD USER ───────────────────────────────────────────────────
+
+function openAddUser() {
+  document.getElementById('auUsername').value = '';
+  document.getElementById('auEmail').value    = '';
+  document.getElementById('auPassword').value = '';
+  document.getElementById('auRole').value     = 'user';
+  document.getElementById('auErr').textContent = '';
+  document.getElementById('auSubmitBtn').disabled = false;
+  document.getElementById('auSubmitBtn').textContent = 'Create User';
+  openModal('addUserModal');
+}
+
+async function saveAddUser() {
+  const username = document.getElementById('auUsername').value.trim();
+  const email    = document.getElementById('auEmail').value.trim();
+  const password = document.getElementById('auPassword').value;
+  const role     = document.getElementById('auRole').value;
+  const errEl    = document.getElementById('auErr');
+  const btn      = document.getElementById('auSubmitBtn');
+  errEl.textContent = '';
+
+  // Validasi client-side (sama dengan server)
+  if (!username || !email || !password) {
+    errEl.textContent = 'All fields are required'; return;
+  }
+  if (username.length < 3 || username.length > 24 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+    errEl.textContent = 'Username: 3–24 chars, letters/numbers/underscore only'; return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = 'Password must be at least 6 characters'; return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating…';
+
+  const { ok, data } = await api('/api/admin/users', {
+    method: 'POST',
+    body: JSON.stringify({ username, email, password, role }),
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Create User';
+
+  if (ok) {
+    closeModal('addUserModal');
+    loadUsers();
+    loadDashboard();
+    showToast(`User "${username}" created successfully`, 'success');
+  } else {
+    errEl.textContent = data.error || 'Failed to create user';
+  }
+}
+
+// ── DELETE USER ────────────────────────────────────────────────
+
+function deleteUser(id, username) {
+  showConfirm(
+    '🗑 Delete User',
+    `Permanently delete user "${username}"?\n\nThis will remove ALL their data:\n• Game history\n• Weekly scores\n• Chat sessions\n• Reset tokens\n\nThis action CANNOT be undone.`,
+    async () => {
+      const { ok, data } = await api(`/api/admin/users/${id}`, { method: 'DELETE' });
+      if (ok) {
+        loadUsers();
+        loadDashboard();
+        showToast(`User "${username}" and all their data deleted`, 'success');
+      } else {
+        showToast(data.error || 'Failed to delete user', 'error');
+      }
+    }
+  );
+}
+
+// Delete dari dalam User Detail modal
+function udDeleteUser() {
+  if (!currentDetailUser) return;
+  if (currentDetailUser.role === 'admin') {
+    showToast('Cannot delete admin accounts', 'error'); return;
+  }
+  closeModal('userDetailModal');
+  deleteUser(currentDetailUser.id, currentDetailUser.username);
+}
+
+// ── GAME LOGS ──────────────────────────────────────────────────
+let glPage = 1;
+const GL_PER = 50;
+
+async function loadGameLogs(page = 1) {
+  glPage = page;
+  const tc = document.getElementById('gl-tc-filter')?.value || '';
+  const { ok, data } = await api(`/api/admin/gamelogs?per=${GL_PER}&page=${page}`);
+
+  if (!ok) { document.getElementById('gamelogsTbody').innerHTML = '<tr><td colspan="10" class="empty-state">Failed to load game logs</td></tr>'; return; }
+
+  // FIX: server returns { games, pagination } — not { items }
+  const games = (data.games || []).filter(g => !tc || g.time_control === tc);
+  const { total = 0, totalPages = 1 } = data.pagination || {};
+
+  document.getElementById('gl-pagination-info').textContent = `${total} total games`;
+
+  document.getElementById('gamelogsTbody').innerHTML = !games.length
+    ? '<tr><td colspan="10" class="empty-state">No game logs yet</td></tr>'
+    : games.map(g => `
+      <tr>
+        <td style="color:#64748b;font-size:12px;">#${g.id}</td>
+        <td style="font-weight:500;">${g.username}</td>
+        <td style="font-size:12px;color:#94a3b8;">${g.player_color || '—'}</td>
+        <td><span class="badge badge-blue">${g.time_control || '?'}</span></td>
+        <td><span class="badge ${g.result === 1 ? 'badge-green' : g.result === 0.5 ? 'badge-yellow' : 'badge-red'}">${g.result === 1 ? 'Win' : g.result === 0.5 ? 'Draw' : 'Loss'}</span></td>
+        <td>${g.pure_accuracy != null ? g.pure_accuracy + '%' : '—'}</td>
+        <td style="font-weight:700;color:${g.quality_color || '#94a3b8'};">${g.performance_score ?? '—'}</td>
+        <td>${g.quality_label || '—'}</td>
+        <td><span class="badge ${g.tab_switched ? 'badge-red' : 'badge-green'}">${g.tab_switched ? 'Yes' : 'No'}</span></td>
+        <td style="font-size:12px;color:#64748b;">${(g.played_at || '').replace('T', ' ').slice(0, 16)}</td>
+      </tr>`).join('');
+
+  // Pagination controls
+  const pag = document.getElementById('gl-pagination');
+  pag.innerHTML = `
+    <button onclick="loadGameLogs(${page - 1})" ${page <= 1 ? 'disabled' : ''}>← Prev</button>
+    <span>Page ${page} / ${totalPages}</span>
+    <button onclick="loadGameLogs(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>Next →</button>`;
+}
+
+// ── ANTI-CHEAT ──────────────────────────────────────────────────
+async function loadAnticheat() {
+  const { ok, data } = await api('/api/admin/anomalies');
+  document.getElementById('anticheatTbody').innerHTML = !ok || !(data || []).length
+    ? '<tr><td colspan="10"><div class="empty-state" style="color:#4ade80;">✅ No suspicious activity detected</div></td></tr>'
+    : data.map(g => {
+        const anomaly = g.anomaly || {};
+        const flags   = Array.isArray(anomaly.flags) ? anomaly.flags : [];
+        const risk    = anomaly.risk_level || (anomaly.suspected ? 'medium' : 'clean');
+        return `
+        <tr style="${risk === 'high' ? 'background:rgba(239,68,68,.05);' : ''}">
+          <td style="font-weight:500;">${g.username}</td>
+          <td style="font-size:12px;color:#94a3b8;">${g.player_color || '—'}</td>
+          <td style="font-weight:700;${g.performance_score > 95 ? 'color:#f87171;' : ''}">${g.performance_score ?? '—'}</td>
+          <td>${g.pure_accuracy != null ? g.pure_accuracy + '%' : '—'}</td>
+          <td class="risk-${risk}">${risk}</td>
+          <td style="font-size:12px;color:#94a3b8;max-width:180px;">${flags.join(', ') || '—'}</td>
+          <td><span class="badge ${g.tab_switched ? 'badge-red' : 'badge-green'}">${g.tab_switched ? 'Yes' : 'No'}</span></td>
+          <td style="font-family:monospace;font-size:12px;color:#64748b;">${g.ip || '—'}</td>
+          <td style="font-size:12px;color:#64748b;">${(g.played_at || '').replace('T', ' ').slice(0, 16)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="toggleBan(${g.user_id},'${g.username}',false)">Ban</button></td>
+        </tr>`;
+      }).join('');
+}
+
+// ── ARTICLES ───────────────────────────────────────────────────
+async function loadArticles() {
+  const { ok, data } = await api('/api/admin/articles');
+  document.getElementById('articlesTbody').innerHTML = !ok || !data.length
+    ? '<tr><td colspan="7" class="empty-state">No articles yet. Create your first one!</td></tr>'
+    : data.map(a => `
+      <tr>
+        <td style="color:#64748b;">#${a.id}</td>
+        <td style="font-weight:500;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.title}</td>
+        <td style="font-family:monospace;font-size:12px;color:#94a3b8;">${a.slug}</td>
+        <td><span class="badge badge-blue">${a.category}</span></td>
+        <td><span class="badge ${a.published ? 'badge-green' : 'badge-yellow'}">${a.published ? 'Published' : 'Draft'}</span></td>
+        <td style="font-size:12px;color:#64748b;">${(a.created_at || '').split('T')[0] || '—'}</td>
+        <td>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-sm btn-warn" onclick="editArticle(${a.id})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteArticle(${a.id},'${(a.title || '').substring(0, 30).replace(/'/g, "\\'")}…')">Del</button>
+          </div>
+        </td>
+      </tr>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('art-content')?.addEventListener('input', updateWordCount);
+});
+
+function updateWordCount() {
+  const words = (document.getElementById('art-content').value.trim().match(/\S+/g) || []).length;
+  const el = document.getElementById('wordCountBadge');
+  el.textContent = words + ' words';
+  el.style.color = words >= 300 ? '#4ade80' : words >= 150 ? '#fbbf24' : '#f87171';
+}
+
+function _toSlug(str) {
+  return str.toLowerCase().trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80);
+}
+
+function onTitleInput() {
+  const title = document.getElementById('art-title').value;
+  const len = title.length;
+  const counter = document.getElementById('titleCharCount');
+  counter.textContent = len + '/70';
+  counter.style.color = len > 70 ? '#f87171' : len > 55 ? '#fbbf24' : '#4ade80';
+  // Auto-generate slug hanya jika user belum edit slug manual
+  if (!document.getElementById('art-slug').dataset.manualEdit) {
+    const slug = _toSlug(title);
+    document.getElementById('art-slug').value = slug;
+    document.getElementById('slugPreviewVal').textContent = slug || '—';
+  }
+}
+
+function onSlugInput() {
+  const slugInput = document.getElementById('art-slug');
+  // Tandai bahwa user sudah edit slug manual
+  slugInput.dataset.manualEdit = '1';
+  // Sanitasi: hanya huruf kecil, angka, dan dash
+  const clean = _toSlug(slugInput.value.replace(/-/g, ' ').replace(/\s+/g, '-')) || slugInput.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  document.getElementById('slugPreviewVal').textContent = clean || '—';
+}
+
+function openArticleModal(article = null) {
+  editingArticleId = article?.id ?? null;
+  document.getElementById('articleModalTitle').textContent = article ? 'Edit Article' : 'New Article';
+  document.getElementById('art-title').value     = article?.title    || '';
+  document.getElementById('art-content').value   = article?.content  || '';
+  document.getElementById('art-category').value  = article?.category || 'openings';
+  document.getElementById('art-published').value = article?.published === false || article?.published === 0 ? 'false' : 'true';
+
+  // Slug: tampilkan & readonly saat edit (slug tidak boleh berubah — akan rusak URL)
+  const slugInput = document.getElementById('art-slug');
+  const slugHint  = document.getElementById('slugHint');
+  delete slugInput.dataset.manualEdit;
+  if (article) {
+    slugInput.value    = article.slug || '';
+    slugInput.readOnly = true;
+    slugInput.style.opacity = '0.5';
+    slugInput.style.cursor  = 'not-allowed';
+    slugHint.textContent = '(tidak bisa diubah setelah dibuat — akan merusak URL)';
+  } else {
+    slugInput.value    = '';
+    slugInput.readOnly = false;
+    slugInput.style.opacity = '';
+    slugInput.style.cursor  = '';
+    slugHint.textContent = '(auto-generated, editable)';
+  }
+  document.getElementById('slugPreviewVal').textContent = article?.slug || '—';
+
+  // Title char counter
+  const title = article?.title || '';
+  const counter = document.getElementById('titleCharCount');
+  counter.textContent = title.length + '/70';
+  counter.style.color = title.length > 70 ? '#f87171' : title.length > 55 ? '#fbbf24' : '#4ade80';
+
+  updateWordCount();
+  openModal('articleModal');
+}
+
+async function editArticle(id) {
+  // Fetch satu artikel langsung — tidak perlu ambil semua
+  const { ok, data } = await api(`/api/admin/articles/${id}`);
+  if (!ok) { showToast('Failed to load article', 'error'); return; }
+  openArticleModal(data);
+}
+
+async function saveArticle() {
+  const title     = document.getElementById('art-title').value.trim();
+  const content   = document.getElementById('art-content').value.trim();
+  const category  = document.getElementById('art-category').value;
+  const published = document.getElementById('art-published').value === 'true';
+  const slugRaw   = document.getElementById('art-slug').value.trim();
+
+  if (!title) { showToast('Title is required.', 'error'); return; }
+  if (!content) { showToast('Content is required.', 'error'); return; }
+
+  let body, url, method;
+  if (editingArticleId) {
+    // Edit: kirim tanpa slug (slug tidak berubah)
+    url    = `/api/admin/articles/${editingArticleId}`;
+    method = 'PUT';
+    body   = { title, content, category, published };
+  } else {
+    // Create: generate slug dari input atau dari title
+    const slug = _toSlug(slugRaw || title);
+    if (!slug) { showToast('Could not generate a valid slug from title.', 'error'); return; }
+    url    = '/api/admin/articles';
+    method = 'POST';
+    body   = { title, slug, content, category, published };
+  }
+
+  const { ok, data } = await api(url, { method, body: JSON.stringify(body) });
+  if (ok) {
+    closeModal('articleModal');
+    loadArticles();
+    showToast(editingArticleId ? 'Article updated ✅' : 'Article created ✅', 'success');
+  } else {
+    showToast(data?.error || 'Failed to save article', 'error');
+  }
+}
+
+async function deleteArticle(id, title) {
+  showConfirm('Delete Article', `Permanently delete "${title}"?`, async () => {
+    const { ok } = await api(`/api/admin/articles/${id}`, { method: 'DELETE' });
+    if (ok) { loadArticles(); showToast('Article deleted', 'success'); }
+  });
+}
+
+// ── LEADERBOARD ─────────────────────────────────────────────────
+async function loadLeaderboardAdmin() {
+  const [lb, arch] = await Promise.all([
+    fetch('/api/leaderboard').then(r => r.json()).catch(() => []),
+    api('/api/admin/weekly-archive'),
+  ]);
+  renderMiniLB('lb-current', lb);
+
+  const archData = arch.ok ? arch.data : [];
+  document.getElementById('lb-archive').innerHTML = !archData.length
+    ? '<div class="empty-state">No archived weeks yet</div>'
+    : [...archData].map(a => {
+        const scores = typeof a.scores === 'string' ? JSON.parse(a.scores) : (a.scores || []);
+        return `
+          <div style="background:#1a1e2a;border-radius:8px;padding:12px;margin-bottom:8px;">
+            <div style="font-weight:600;font-size:12px;color:#f59e0b;margin-bottom:8px;">Week of ${(a.week || '').split('T')[0]}</div>
+            ${scores.slice(0, 3).map((s, i) => `
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px;">
+                <span>${['🥇','🥈','🥉'][i]} ${s.username}</span>
+                <span style="color:#e94560;">${s.total_points ?? s.score ?? '—'}</span>
+              </div>`).join('')}
+            <div style="font-size:11px;color:#475569;margin-top:6px;">${scores.length} players archived</div>
+          </div>`;
+      }).join('');
+}
+
+function confirmReset() {
+  showConfirm(
+    '🔄 Weekly Reset',
+    'This archives current scores and clears the leaderboard. This also runs automatically every Monday. Continue?',
+    async () => {
+      const { ok, data } = await api('/api/admin/weekly-reset', { method: 'POST' });
+      if (ok) {
+        showToast(`Done! ${data.archived} scores archived.`, 'success');
+        loadLeaderboardAdmin();
+      }
+    }
+  );
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────
+const _dirty = { game: false, anticheat: false, rating: false, weights: false, adsense: false, branding: false };
+
+function markDirty(sec) {
+  _dirty[sec] = true;
+  const btn = document.getElementById('btn-' + sec);
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  const savedEl = document.getElementById('saved-' + sec);
+  if (savedEl) savedEl.style.display = 'none';
+  const errEl = document.getElementById('err-' + sec);
+  if (errEl) errEl.style.display = 'none';
+}
+
+function _setSectionState(sec, state, msg = '') {
+  const btn     = document.getElementById('btn-' + sec);
+  const savedEl = document.getElementById('saved-' + sec);
+  const errEl   = document.getElementById('err-' + sec);
+  const card    = document.getElementById('sec-' + sec);
+  if (state === 'saving') {
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; btn.style.opacity = '0.6'; }
+  } else if (state === 'saved') {
+    _dirty[sec] = false;
+    if (btn) { btn.disabled = true; btn.textContent = 'Save'; btn.style.opacity = '0.4'; }
+    if (savedEl) savedEl.style.display = 'inline';
+    if (card) card.style.outline = '1px solid rgba(74,222,128,.3)';
+    setTimeout(() => {
+      if (savedEl) savedEl.style.display = 'none';
+      if (card) card.style.outline = '';
+    }, 3000);
+  } else if (state === 'error') {
+    if (btn) { btn.disabled = false; btn.textContent = 'Save'; btn.style.opacity = '1'; }
+    if (errEl) { errEl.textContent = msg; errEl.style.display = 'inline'; }
+    if (card) { card.style.outline = '1px solid rgba(248,113,113,.3)'; setTimeout(() => card.style.outline = '', 4000); }
+  }
+}
+
+function updateWeightSum(tc) {
+  const r   = parseFloat(document.getElementById('w-' + tc + '-result').value) || 0;
+  const a   = parseFloat(document.getElementById('w-' + tc + '-accuracy').value) || 0;
+  const t   = parseFloat(document.getElementById('w-' + tc + '-time').value) || 0;
+  const sum = Math.round((r + a + t) * 100) / 100;
+  const el  = document.getElementById(tc + 'Sum');
+  const ok  = Math.abs(sum - 1.0) < 0.001;
+  el.textContent      = ok ? '✓ 1.00' : 'Sum: ' + sum.toFixed(2);
+  el.style.background = ok ? '#14532d' : '#450a0a';
+  el.style.color      = ok ? '#4ade80' : '#f87171';
+}
+
+async function saveSection(sec) {
+  _setSectionState(sec, 'saving');
+  let payload = {};
+
+  if (sec === 'game') {
+    payload = {
+      maxDailyScoredGames: parseInt(document.getElementById('cfg-maxDailyScoredGames').value),
+      questGameTarget:     parseInt(document.getElementById('cfg-questGameTarget').value),
+      questBonusAmount:    parseInt(document.getElementById('cfg-questBonusAmount').value),
+    };
+  } else if (sec === 'engine') {
+    payload = {
+      stockfishDepth:       parseInt(document.getElementById('cfg-stockfishDepth').value),
+      stockfishDepthBullet: parseInt(document.getElementById('cfg-stockfishDepthBullet').value),
+      stockfishDepthBlitz:  parseInt(document.getElementById('cfg-stockfishDepthBlitz').value),
+      stockfishDepthRapid:  parseInt(document.getElementById('cfg-stockfishDepthRapid').value),
+    };
+  } else if (sec === 'eval') {
+    payload = {
+      stockfishEvalDepthBullet: parseInt(document.getElementById('cfg-stockfishEvalDepthBullet').value),
+      stockfishEvalDepthBlitz:  parseInt(document.getElementById('cfg-stockfishEvalDepthBlitz').value),
+      stockfishEvalDepthRapid:  parseInt(document.getElementById('cfg-stockfishEvalDepthRapid').value),
+    };
+  } else if (sec === 'anticheat') {
+    payload = {
+      flagPsAbove:      parseInt(document.getElementById('cfg-flagPsAbove').value),
+      instantMovesMs:   parseInt(document.getElementById('cfg-instantMovesMs').value),
+      inhumanTimingMs:  parseInt(document.getElementById('cfg-inhumanTimingMs').value),
+      maxAccountsPerIp: parseInt(document.getElementById('cfg-maxAccountsPerIp').value),
+    };
+  } else if (sec === 'rating') {
+    payload = {
+      ratingKFactor:    parseFloat(document.getElementById('cfg-ratingKFactor').value),
+      ratingDrawFactor: parseFloat(document.getElementById('cfg-ratingDrawFactor').value),
+      ratingLossFactor: parseFloat(document.getElementById('cfg-ratingLossFactor').value),
+    };
+  } else if (sec === 'weights') {
+    const weights = {};
+    const errs = [];
+    for (const tc of ['bullet', 'blitz', 'rapid']) {
+      const r   = parseFloat(document.getElementById('w-' + tc + '-result').value) || 0;
+      const a   = parseFloat(document.getElementById('w-' + tc + '-accuracy').value) || 0;
+      const t   = parseFloat(document.getElementById('w-' + tc + '-time').value) || 0;
+      const sum = Math.round((r + a + t) * 100) / 100;
+      if (Math.abs(sum - 1.0) > 0.001) errs.push(tc + ': sum=' + sum.toFixed(2) + ' (need 1.00)');
+      weights[tc] = { result: r, accuracy: a, time: t };
+    }
+    if (errs.length) { _setSectionState(sec, 'error', errs.join(' | ')); return; }
+    payload = { weights };
+  } else if (sec === 'adsense') {
+    payload = {
+      adsense: {
+        publisherId: document.getElementById('cfg-adsense-publisherId').value.trim(),
+        bannerSlot:  document.getElementById('cfg-adsense-bannerSlot').value.trim(),
+        infeedSlot:  document.getElementById('cfg-adsense-infeedSlot').value.trim(),
+        anchorSlot:  document.getElementById('cfg-adsense-anchorSlot').value.trim(),
+      }
+    };
+  } else if (sec === 'branding') {
+    payload = {
+      siteName:    document.getElementById('cfg-siteName').value.trim(),
+      siteTagline: document.getElementById('cfg-siteTagline').value.trim(),
+    };
+  }
+
+  // FIX: correct api() call — pass opts object, not separate args
+  const { ok, data } = await api('/api/admin/config', { method: 'PUT', body: JSON.stringify(payload) });
+  if (!ok) {
+    const msg = data.error || 'Save failed';
+    _setSectionState(sec, 'error', msg);
+    return;
+  }
+  _setSectionState(sec, 'saved');
+  if (data.config) {
+    document.getElementById('cfgUpdatedAt').textContent = new Date(data.config.updatedAt).toLocaleString();
+    document.getElementById('cfgUpdatedBy').textContent = data.config.updatedBy || '—';
+  }
+}
+
+async function loadSettings() {
+  const { ok, data } = await api('/api/admin/config');
+  if (!ok) return;
+
+  document.getElementById('cfg-maxDailyScoredGames').value = data.maxDailyScoredGames;
+  document.getElementById('cfg-questGameTarget').value     = data.questGameTarget;
+  document.getElementById('cfg-questBonusAmount').value    = data.questBonusAmount;
+  document.getElementById('cfg-stockfishDepth').value       = data.stockfishDepth      ?? 14;
+  document.getElementById('cfg-stockfishDepthBullet').value = data.stockfishDepthBullet ?? 14;
+  document.getElementById('cfg-stockfishDepthBlitz').value  = data.stockfishDepthBlitz  ?? 16;
+  document.getElementById('cfg-stockfishDepthRapid').value  = data.stockfishDepthRapid  ?? 18;
+  document.getElementById('cfg-stockfishEvalDepthBullet').value = data.stockfishEvalDepthBullet ?? 16;
+  document.getElementById('cfg-stockfishEvalDepthBlitz').value  = data.stockfishEvalDepthBlitz  ?? 18;
+  document.getElementById('cfg-stockfishEvalDepthRapid').value  = data.stockfishEvalDepthRapid  ?? 20;
+
+  document.getElementById('cfg-flagPsAbove').value      = data.flagPsAbove;
+  document.getElementById('cfg-instantMovesMs').value   = data.instantMovesMs;
+  document.getElementById('cfg-inhumanTimingMs').value  = data.inhumanTimingMs;
+  document.getElementById('cfg-maxAccountsPerIp').value = data.maxAccountsPerIp;
+
+  // FIX: new rating section
+  document.getElementById('cfg-ratingKFactor').value    = data.ratingKFactor ?? 0.5;
+  document.getElementById('cfg-ratingDrawFactor').value = data.ratingDrawFactor ?? 0.25;
+  document.getElementById('cfg-ratingLossFactor').value = data.ratingLossFactor ?? 0.8;
+
+  if (data.weights) {
+    for (const tc of ['bullet', 'blitz', 'rapid']) {
+      if (!data.weights[tc]) continue;
+      document.getElementById('w-' + tc + '-result').value   = data.weights[tc].result;
+      document.getElementById('w-' + tc + '-accuracy').value = data.weights[tc].accuracy;
+      document.getElementById('w-' + tc + '-time').value     = data.weights[tc].time;
+      updateWeightSum(tc);
+    }
+  }
+
+  if (data.adsense) {
+    document.getElementById('cfg-adsense-publisherId').value = data.adsense.publisherId || '';
+    document.getElementById('cfg-adsense-bannerSlot').value  = data.adsense.bannerSlot  || '';
+    document.getElementById('cfg-adsense-infeedSlot').value  = data.adsense.infeedSlot  || '';
+    document.getElementById('cfg-adsense-anchorSlot').value  = data.adsense.anchorSlot  || '';
+  }
+
+  document.getElementById('cfg-siteName').value    = data.siteName    || '';
+  document.getElementById('cfg-siteTagline').value = data.siteTagline || '';
+
+  document.getElementById('cfgUpdatedAt').textContent = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : '—';
+  document.getElementById('cfgUpdatedBy').textContent = data.updatedBy || '—';
+
+  for (const sec of Object.keys(_dirty)) {
+    _dirty[sec] = false;
+    const btn = document.getElementById('btn-' + sec);
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.4'; }
+  }
+}
+
+window.addEventListener('beforeunload', e => {
+  if (Object.values(_dirty).some(v => v)) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ── CHAT ───────────────────────────────────────────────────────
+let chatSessions  = [];
+let activeSession = null;
+
+async function loadChatSessions() {
+  const { ok, data } = await api('/api/admin/chat/sessions');
+  if (!ok) return;
+
+  // FIX: server returns snake_case: session_id, user_id
+  chatSessions = data;
+  updateChatBadge();
+  renderChatSessions();
+}
+
+function filterChatSessions() { renderChatSessions(); }
+
+function renderChatSessions() {
+  const filter   = document.getElementById('chatFilter')?.value || '';
+  const filtered = chatSessions.filter(s => !filter || s.status === filter);
+  const el       = document.getElementById('chatSessionList');
+  if (!filtered.length) {
+    el.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-size:13px;">No sessions</div>';
+    return;
+  }
+  el.innerHTML = filtered.map(s => {
+    // FIX: use snake_case fields from server
+    const sid      = s.session_id;
+    const isActive = activeSession?.session_id === sid;
+    const statusColor = s.status === 'open' ? '#22c55e' : '#64748b';
+    const time = s.last_msg ? new Date(s.last_msg).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return `<div onclick="openChatSession(${sid})"
+        style="padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;background:${isActive ? 'rgba(233,69,96,.08)' : 'transparent'};transition:background .12s;"
+        onmouseover="this.style.background='${isActive ? 'rgba(233,69,96,.08)' : 'rgba(255,255,255,.03)'}'"
+        onmouseout="this.style.background='${isActive ? 'rgba(233,69,96,.08)' : 'transparent'}'">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span style="font-weight:600;font-size:13px;">${s.username}</span>
+          <span style="font-size:10px;color:#64748b;">${time}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:${statusColor};display:inline-block;"></span>
+          <span style="font-size:11px;color:#64748b;">${s.status}</span>
+          ${(s.unread || 0) > 0 ? `<span style="margin-left:auto;background:#e94560;color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:1px 6px;">${s.unread}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function openChatSession(sessionId) {
+  const s = chatSessions.find(x => x.session_id === sessionId);
+  if (!s) return;
+  activeSession = s;
+  s.unread = 0;
+  renderChatSessions();
+  updateChatBadge();
+
+  document.getElementById('chatAreaHeader').innerHTML = `
+    <span style="font-size:18px;">👤</span>
+    <div style="flex:1;">
+      <div style="font-weight:700;font-size:14px;">${s.username}</div>
+      <div style="font-size:11px;color:#64748b;">Session #${s.session_id} · ${s.status}</div>
+    </div>
+    <button class="btn btn-sec btn-sm" onclick="viewUserDetail(${s.user_id})">View Profile</button>`;
+
+  const { ok, data } = await api('/api/chat/messages/' + sessionId);
+  const msgEl = document.getElementById('adminChatMessages');
+  msgEl.innerHTML = '';
+  if (ok && data.messages) data.messages.forEach(m => appendAdminMsg(m));
+
+  const inputEl = document.getElementById('adminChatInput');
+  inputEl.style.display = s.status === 'open' ? 'flex' : 'none';
+  if (s.status === 'closed') appendAdminSystemMsg('This session is closed.');
+
+  socket.emit('join_chat', { sessionId });
+}
+
+// FIX: handle real-time chat messages via main socket (admin already in admin-room)
+socket.on('admin_chat_update', ({ sessionId, msg, status }) => {
+  const s = chatSessions.find(x => x.session_id === sessionId);
+  if (s) {
+    if (msg) s.last_msg = msg.createdAt || msg.created_at;
+    if (status) s.status = status;
+  }
+  renderChatSessions();
+  if (activeSession?.session_id === sessionId) {
+    if (msg && msg.role !== 'admin') appendAdminMsg(msg);
+    if (status === 'closed') {
+      document.getElementById('adminChatInput').style.display = 'none';
+      appendAdminSystemMsg('Chat closed.');
+    }
+  }
+});
+
+function appendAdminMsg(msg) {
+  const el      = document.getElementById('adminChatMessages');
+  const isAdmin = msg.role === 'admin';
+  const div     = document.createElement('div');
+  div.style.cssText = `display:flex;flex-direction:column;align-items:${isAdmin ? 'flex-end' : 'flex-start'};`;
+  const bubble = document.createElement('div');
+  bubble.style.cssText = `max-width:75%;padding:8px 12px;border-radius:${isAdmin ? '12px 12px 4px 12px' : '12px 12px 12px 4px'};font-size:13px;line-height:1.5;` +
+    (isAdmin ? 'background:#e94560;color:#fff;' : 'background:#1a1e2a;border:1px solid #334155;color:#e2e8f0;');
+  bubble.textContent = msg.message;
+  const meta = document.createElement('div');
+  meta.style.cssText = 'font-size:10px;color:#64748b;margin-top:2px;';
+  const ts = msg.created_at || msg.createdAt;
+  meta.textContent = (isAdmin ? '🎧 You' : ('👤 ' + msg.username)) + ' · ' + (ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+  div.appendChild(bubble);
+  div.appendChild(meta);
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function appendAdminSystemMsg(text) {
+  const el = document.getElementById('adminChatMessages');
+  const div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:11px;color:#64748b;padding:6px;';
+  div.textContent = text;
+  el.appendChild(div);
+}
+
+async function adminSendMsg() {
+  const input = document.getElementById('adminMsgInput');
+  const msg   = input.value.trim();
+  if (!msg || !activeSession) return;
+  input.value = '';
+  const { ok, data } = await api('/api/chat/messages/' + activeSession.session_id, {
+    method: 'POST',
+    body: JSON.stringify({ message: msg }),
+  });
+  if (ok) appendAdminMsg(data);
+}
+
+async function closeSession() {
+  if (!activeSession) return;
+  showConfirm('Close Chat', 'Close this chat session?', async () => {
+    const { ok } = await api('/api/admin/chat/sessions/' + activeSession.session_id + '/close', { method: 'POST' });
+    if (ok) {
+      activeSession.status = 'closed';
+      document.getElementById('adminChatInput').style.display = 'none';
+      appendAdminSystemMsg('You closed this chat.');
+      renderChatSessions();
+    }
+  });
+}
+
+function updateChatBadge() {
+  const total = chatSessions.filter(s => s.status === 'open').length;
+  const badge = document.getElementById('nav-chat-badge');
+  if (badge) { badge.textContent = total; badge.style.display = total > 0 ? 'inline' : 'none'; }
+}
+
+function openChatWithUser() {
+  if (!currentDetailUser) return;
+  closeModal('userDetailModal');
+  switchTab('chat');
+  const s = chatSessions.find(x => x.user_id === currentDetailUser.id && x.status === 'open');
+  if (s) setTimeout(() => openChatSession(s.session_id), 300);
+}
+
+// ── PAGES CMS ──────────────────────────────────────────────────
+let pagesData = { privacy: null, terms: null, about: null };
+let activePageTab = 'privacy';
+
+async function loadPages() {
+  for (const p of ['privacy', 'terms', 'about']) {
+    const r = await api('/api/pages/' + p);
+    if (r.ok) pagesData[p] = r.data.content || r.data;
+  }
+  renderPageEditor(activePageTab);
+}
+
+function switchPageTab(tab) {
+  activePageTab = tab;
+  document.querySelectorAll('.page-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderPageEditor(tab);
+}
+
+function renderPageEditor(tab) {
+  const container = document.getElementById('pagesEditorBody');
+  if (!pagesData[tab]) { container.innerHTML = '<div class="empty-state">Loading…</div>'; return; }
+  const d = pagesData[tab];
+
+  if (tab === 'about') {
+    const stats  = d.stats  || [];
+    const values = d.values || [];
+    const team   = d.team   || [];
+    container.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div class="page-section-card"><label>Hero Tagline</label><textarea id="about-tagline" rows="2">${esc(d.tagline)}</textarea></div>
+        <div class="page-section-card"><label>Contact Email</label><input type="text" id="about-contact" value="${esc(d.contact)}"></div>
+      </div>
+      <div class="page-section-card" style="margin-bottom:16px;"><label>Mission / Intro Text</label><textarea id="about-intro" rows="3">${esc(d.intro)}</textarea></div>
+      <div class="page-section-card" style="margin-bottom:16px;"><label>Mission Body</label><textarea id="about-mission" rows="6">${esc(d.mission)}</textarea></div>
+      <div class="page-section-card" style="margin-bottom:16px;">
+        <label>Stats Strip</label>
+        <div id="about-stats-list">${stats.map((s, i) => `
+          <div class="stat-row" id="stat-${i}">
+            <input type="text" placeholder="10K+" value="${esc(s.number)}" oninput="pagesData.about.stats[${i}].number=this.value">
+            <input type="text" placeholder="Label" value="${esc(s.label)}" oninput="pagesData.about.stats[${i}].label=this.value">
+            <button class="row-del" onclick="removeAboutItem('stats',${i})">✕</button>
+          </div>`).join('')}</div>
+        <button class="add-section-btn" onclick="addAboutItem('stats')">+ Add Stat</button>
+      </div>
+      <div class="page-section-card" style="margin-bottom:16px;">
+        <label>Values / Why Us Cards</label>
+        <div id="about-values-list">${values.map((v, i) => `
+          <div class="value-row" id="value-${i}">
+            <input type="text" placeholder="🧠" value="${esc(v.icon)}" oninput="pagesData.about.values[${i}].icon=this.value" style="text-align:center;">
+            <input type="text" placeholder="Title" value="${esc(v.title)}" oninput="pagesData.about.values[${i}].title=this.value">
+            <textarea rows="2" placeholder="Description" oninput="pagesData.about.values[${i}].desc=this.value">${esc(v.desc)}</textarea>
+            <button class="row-del" onclick="removeAboutItem('values',${i})">✕</button>
+          </div>`).join('')}</div>
+        <button class="add-section-btn" onclick="addAboutItem('values')">+ Add Value</button>
+      </div>
+      <div class="page-section-card">
+        <label>Team Members</label>
+        <div id="about-team-list">${team.map((t, i) => `
+          <div class="team-row" id="team-${i}">
+            <input type="text" placeholder="👤" value="${esc(t.emoji)}" oninput="pagesData.about.team[${i}].emoji=this.value" style="text-align:center;">
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <input type="text" placeholder="Name" value="${esc(t.name)}" oninput="pagesData.about.team[${i}].name=this.value">
+              <input type="text" placeholder="Role" value="${esc(t.role)}" oninput="pagesData.about.team[${i}].role=this.value">
+              <input type="text" placeholder="Elo tag (e.g. ~1800)" value="${esc(t.elo)}" oninput="pagesData.about.team[${i}].elo=this.value">
+            </div>
+            <textarea rows="3" placeholder="Bio" oninput="pagesData.about.team[${i}].bio=this.value">${esc(t.bio)}</textarea>
+            <button class="row-del" onclick="removeAboutItem('team',${i})">✕</button>
+          </div>`).join('')}</div>
+        <button class="add-section-btn" onclick="addAboutItem('team')">+ Add Team Member</button>
+      </div>`;
+  } else {
+    const sections = d.sections || [];
+    container.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div class="page-section-card"><label>Last Updated</label><input type="text" id="page-lastUpdated" value="${esc(d.lastUpdated)}"></div>
+        <div class="page-section-card"><label>Version</label><input type="text" id="page-version" value="${esc(d.version)}"></div>
+      </div>
+      <div id="sections-list">${sections.map((s, i) => renderSectionCard(s, i, sections.length)).join('')}</div>
+      <button class="add-section-btn" onclick="addSection()">+ Add Section</button>`;
+  }
+}
+
+function renderSectionCard(s, i, total) {
+  return `<div class="page-section-card" id="sec-card-${i}">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:11px;font-weight:700;color:#e94560;font-family:monospace;min-width:70px;">Section ${String(i+1).padStart(2,'0')}</span>
+      <input type="text" placeholder="Section heading…" value="${esc(s.heading)}" oninput="updateSection(${i},'heading',this.value)" style="flex:1;">
+      <div class="section-actions">
+        ${i > 0 ? `<button class="move-btn" onclick="moveSection(${i},-1)">↑</button>` : ''}
+        ${i < total-1 ? `<button class="move-btn" onclick="moveSection(${i},1)">↓</button>` : ''}
+        <button class="del-section-btn" onclick="deleteSection(${i})">✕ Delete</button>
+      </div>
+    </div>
+    <label>Content (use → for bullet points, blank line for paragraph break)</label>
+    <textarea rows="6" oninput="updateSection(${i},'body',this.value)">${esc(s.body)}</textarea>
+  </div>`;
+}
+
+function updateSection(i, field, val) { pagesData[activePageTab].sections[i][field] = val; }
+function addSection() {
+  const secs = pagesData[activePageTab].sections;
+  secs.push({ id: 's' + (secs.length + 1), heading: 'New Section', body: '' });
+  renderPageEditor(activePageTab);
+}
+function deleteSection(i) {
+  if (!confirm('Delete this section?')) return;
+  pagesData[activePageTab].sections.splice(i, 1);
+  renderPageEditor(activePageTab);
+}
+function moveSection(i, dir) {
+  const secs = pagesData[activePageTab].sections;
+  const j = i + dir;
+  if (j < 0 || j >= secs.length) return;
+  [secs[i], secs[j]] = [secs[j], secs[i]];
+  renderPageEditor(activePageTab);
+}
+function addAboutItem(type) {
+  const defaults = {
+    stats:  { number: 'N+', label: 'Label' },
+    values: { icon: '⭐', title: 'New Value', desc: '' },
+    team:   { name: 'Name', role: 'Role', bio: '', elo: '', emoji: '👤' },
+  };
+  if (!pagesData.about[type]) pagesData.about[type] = [];
+  pagesData.about[type].push({ ...defaults[type] });
+  renderPageEditor('about');
+}
+function removeAboutItem(type, i) {
+  pagesData.about[type].splice(i, 1);
+  renderPageEditor('about');
+}
+function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+async function savePage() {
+  const saveBtn = document.getElementById('pages-save-btn');
+  const saveMsg = document.getElementById('pages-save-msg');
+  const errMsg  = document.getElementById('pages-err-msg');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  saveMsg.style.display = 'none'; errMsg.textContent = '';
+
+  const tab = activePageTab;
+  let payload = {};
+
+  if (tab === 'about') {
+    const tagline = document.getElementById('about-tagline')?.value;
+    const contact = document.getElementById('about-contact')?.value;
+    const intro   = document.getElementById('about-intro')?.value;
+    const mission = document.getElementById('about-mission')?.value;
+    if (tagline !== undefined) pagesData.about.tagline = tagline;
+    if (contact !== undefined) pagesData.about.contact = contact;
+    if (intro   !== undefined) pagesData.about.intro   = intro;
+    if (mission !== undefined) pagesData.about.mission = mission;
+    payload = {
+      tagline: pagesData.about.tagline,
+      intro:   pagesData.about.intro,
+      mission: pagesData.about.mission,
+      contact: pagesData.about.contact,
+      stats:   pagesData.about.stats  || [],
+      values:  pagesData.about.values || [],
+      team:    pagesData.about.team   || [],
+    };
+  } else {
+    const lastUpdated = document.getElementById('page-lastUpdated')?.value;
+    const version     = document.getElementById('page-version')?.value;
+    if (lastUpdated) pagesData[tab].lastUpdated = lastUpdated;
+    if (version)     pagesData[tab].version     = version;
+    payload = {
+      lastUpdated: pagesData[tab].lastUpdated,
+      version:     pagesData[tab].version,
+      sections:    pagesData[tab].sections || [],
+    };
+  }
+
+  // FIX: correct api() signature — pass opts object
+  const r = await api('/api/admin/pages/' + tab, { method: 'PUT', body: JSON.stringify({ content: payload }) });
+  saveBtn.disabled = false; saveBtn.textContent = 'Save Changes';
+  if (r.ok) {
+    saveMsg.style.display = 'inline';
+    setTimeout(() => saveMsg.style.display = 'none', 3000);
+    showToast('Page saved!', 'success');
+  } else {
+    errMsg.textContent = r.data?.error || 'Save failed';
+  }
+}
+
+function previewPage() {
+  const urls = { privacy: '/privacy-policy.html', terms: '/terms-of-service.html', about: '/about.html' };
+  window.open(urls[activePageTab], '_blank');
+}
+</script>
+
+<script>
+// Admin i18n
+(function(){
+  if (typeof I18n === 'undefined') return;
+  function getLang() {
+    return localStorage.getItem('chess_lang') || localStorage.getItem('lang') || (typeof I18n.detectLang === 'function' ? I18n.detectLang() : 'en');
+  }
+  window.adminSetLang = function(l) {
+    localStorage.setItem('chess_lang', l);
+    localStorage.setItem('lang', l);
+    if (typeof I18n.setLang === 'function') I18n.setLang(l);
+    document.documentElement.lang = l;
+  };
+  var initLang = getLang();
+  if (typeof I18n.setLang === 'function') I18n.setLang(initLang);
+  document.documentElement.lang = initLang;
+})();
+</script>
+</body>
+</html>

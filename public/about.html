@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us – BTE · Beat The Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/i18n.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e14;--surface:#13161f;--surface2:#1a1e2a;--border:#252836;--border2:#2e3347;--accent:#e94560;--accent-dim:rgba(233,69,96,.15);--text:#e8eaf0;--text-2:#8b92a8;--text-3:#52586e;--green:#22c55e;--gold:#f59e0b}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+nav{position:sticky;top:0;z-index:100;background:rgba(12,14,20,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+.bte-red{color:var(--accent)}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:14px;padding:8px 18px;cursor:pointer;transition:all .18s ease;text-decoration:none}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid transparent}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:10px}
+.about-hero{max-width:1100px;margin:0 auto;padding:80px 24px 72px;text-align:center;position:relative}
+.about-hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(233,69,96,.1) 0%,transparent 70%);pointer-events:none}
+.page-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-dim);border:1px solid rgba(233,69,96,.3);padding:5px 12px;border-radius:20px;margin-bottom:28px}
+.about-hero h1{font-size:clamp(36px,5.5vw,60px);font-weight:700;line-height:1.1;letter-spacing:-.025em;margin-bottom:22px}
+.about-hero h1 em{font-style:normal;color:var(--accent)}
+.about-hero p{font-size:18px;color:var(--text-2);line-height:1.7;max-width:620px;margin:0 auto 36px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats-strip{border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats-inner{max-width:1100px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-block{padding:36px 24px;border-right:1px solid var(--border);text-align:center}
+.stat-block:last-child{border-right:none}
+.stat-number{font-size:36px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace;line-height:1;margin-bottom:6px}
+.stat-number span{color:var(--accent)}
+.stat-label{font-size:13px;color:var(--text-3);font-weight:500}
+.section{max-width:1100px;margin:0 auto;padding:80px 24px}
+.section-label{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.section-title{font-size:clamp(24px,3.5vw,38px);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px}
+.section-desc{font-size:16px;color:var(--text-2);line-height:1.7;max-width:560px}
+hr.divider{border:none;border-top:1px solid var(--border)}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.mission-text p{font-size:16px;color:var(--text-2);line-height:1.75;margin-bottom:18px}
+.mission-text p:last-child{margin-bottom:0}
+.mission-text strong{color:var(--text)}
+.value-cards{display:flex;flex-direction:column;gap:14px}
+.value-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start;transition:border-color .2s,transform .2s}
+.value-card:hover{border-color:var(--border2);transform:translateX(4px)}
+.value-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-dim);border:1px solid rgba(233,69,96,.25);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.value-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.value-desc{font-size:13px;color:var(--text-2);line-height:1.55}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.team-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;transition:border-color .2s,transform .2s}
+.team-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.team-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:30px;border:2px solid var(--border2)}
+.team-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.team-role{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.team-bio{font-size:13px;color:var(--text-2);line-height:1.6}
+.team-tag{display:inline-block;margin-top:14px;font-size:11px;color:var(--text-3);background:var(--surface2);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-family:'DM Mono',monospace}
+.cta-banner{max-width:1100px;margin:0 auto 80px;padding:0 24px}
+.cta-inner{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:64px 48px;text-align:center;position:relative;overflow:hidden}
+.cta-inner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 0%,rgba(233,69,96,.08) 0%,transparent 70%);pointer-events:none}
+.cta-bg{position:absolute;font-size:200px;font-weight:900;opacity:.03;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none;font-family:'DM Mono',monospace}
+.cta-inner h2{font-size:clamp(24px,4vw,40px);font-weight:700;margin-bottom:14px;position:relative}
+.cta-inner p{font-size:16px;color:var(--text-2);margin-bottom:32px;position:relative}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+footer{border-top:1px solid var(--border);padding:32px 24px}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{color:var(--text-3);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+/* Auth Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:360px}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.modal p.sub{font-size:13px;color:var(--text-2);margin-bottom:20px}
+.modal label{font-size:12px;color:var(--text-2);font-weight:600;display:block;margin-bottom:6px}
+.modal input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;font-family:inherit;outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--accent)}
+.modal-err{font-size:13px;color:#f87171;margin-bottom:10px;display:none}
+.modal-footer-row{display:flex;gap:8px;margin-top:4px}
+.modal-footer-row .btn{flex:1;justify-content:center}
+.modal-link{font-size:13px;color:var(--text-2);text-align:center;margin-top:12px}
+.modal-link a{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none}
+@media(max-width:900px){.mission-grid{grid-template-columns:1fr}.team-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.stats-inner{grid-template-columns:repeat(2,1fr)}.stat-block:nth-child(2){border-right:none}.stat-block:nth-child(3){border-top:1px solid var(--border)}.stat-block:nth-child(4){border-top:1px solid var(--border);border-right:none}.team-grid{grid-template-columns:1fr}.cta-inner{padding:40px 24px}}
+
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/index.html" class="nav-logo"><span>⚔️</span><span><span class="bte-red">BTE</span> – Beat The Engine</span></a>
+    <div class="nav-links">
+      <a href="/index.html" class="btn btn-ghost">Home</a>
+      <button class="btn btn-primary" onclick="goPlay()">Play Now</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h3>Sign in to Play</h3>
+    <p class="sub">You need an account to play BTE – Beat The Engine.</p>
+    <div class="modal-err" id="loginErr"></div>
+    <label>Username</label>
+    <input id="loginUser" type="text" placeholder="Your username" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="modal-footer-row">
+      <button class="btn btn-ghost" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-primary" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="modal-link">Don't have an account? <a onclick="window.location='/index.html'">Register on homepage</a></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="about-hero">
+  <div class="page-eyebrow">⚔️ Our Story</div>
+  <h1>Built to <em>Beat</em> the Engine.<br>And to Understand Why.</h1>
+  <p>BTE started with a simple frustration: playing against the world's strongest AI is thrilling, but knowing <em>how well you actually played</em> is what makes you better. We built the platform that answers that question — honestly.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary btn-lg" onclick="goPlay()">Start Playing</button>
+    <a href="/index.html" class="btn btn-outline btn-lg">View Leaderboard</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner" id="statsGrid">
+    <div class="stat-block"><div class="stat-number">10<span>K+</span></div><div class="stat-label">Games Analyzed</div></div>
+    <div class="stat-block"><div class="stat-number">3</div><div class="stat-label">Time Controls</div></div>
+    <div class="stat-block"><div class="stat-number">7</div><div class="stat-label">Quality Labels</div></div>
+    <div class="stat-block"><div class="stat-number">100<span>%</span></div><div class="stat-label">Free to Play</div></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- MISSION -->
+<div class="section">
+  <div class="mission-grid">
+    <div class="mission-text">
+      <div class="section-label">Our Mission</div>
+      <h2 class="section-title">More than a game. A mirror of your skill.</h2>
+      <div id="missionBody">
+        <p>Most platforms just tell you if you won or lost. BTE goes deeper. <strong>We were built to answer the question every serious player asks: "How well did I actually play?"</strong></p>
+        <p>Using Stockfish 18 — the strongest open-source engine on the planet — we evaluate every move against the optimal line. That data becomes a Performance Score that accounts for your time management, decision quality, and the game result.</p>
+        <p>The goal isn't just to beat the engine. <strong>It's to understand how close you came — and get closer every time.</strong></p>
+      </div>
+    </div>
+    <div class="value-cards" id="valueCards">
+      <div class="value-card"><div class="value-icon">🧠</div><div><div class="value-title">Skill-First Design</div><div class="value-desc">Quest bonuses appear in your result modal, but never inflate your leaderboard rank. Rankings always reflect pure playing strength — nothing else.</div></div></div>
+      <div class="value-card"><div class="value-icon">🔍</div><div><div class="value-title">Full Transparency</div><div class="value-desc">Every component of your Performance Score is visible — result weight, accuracy weight, time score. No black boxes, no mystery ratings.</div></div></div>
+      <div class="value-card"><div class="value-icon">⚖️</div><div><div class="value-title">Fair Competition</div><div class="value-desc">Multi-layer anti-cheat monitoring protects the leaderboard. Engine assistance, inhuman timing, and tab-switching are all detected and flagged.</div></div></div>
+      <div class="value-card"><div class="value-icon">🌐</div><div><div class="value-title">Open by Nature</div><div class="value-desc">Built on Stockfish, a fully open-source engine. Great tools for self-improvement should be accessible to every player, regardless of budget.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- TEAM -->
+<div class="section">
+  <div class="section-label">The Team</div>
+  <h2 class="section-title">Small team, big obsession with the game</h2>
+  <p class="section-desc">BTE is an indie project built by a small group of engine enthusiasts and engineers who wanted a smarter way to measure real improvement.</p>
+  <div class="team-grid" id="teamGrid">
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(233,69,96,.1);border-color:rgba(233,69,96,.3)">👨‍💻</div>
+      <div class="team-name">Alex Chen</div>
+      <div class="team-role">Founder &amp; Lead Dev</div>
+      <div class="team-bio">Full-stack engineer with 10 years of experience. Has been trying — and failing — to beat Stockfish since 2015. Built BTE so at least he'd know exactly how close he got.</div>
+      <span class="team-tag">~1800 Elo</span>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)">🧮</div>
+      <div class="team-name">Maya Patel</div>
+      <div class="team-role">Algorithm Engineer</div>
+      <div class="team-bio">Data scientist specializing in statistical modeling and game theory. Designed the Performance Score formula and the multi-flag anti-cheat detection system.</div>
+      <span class="team-tag">~2100 Elo</span>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3)">🎨</div>
+      <div class="team-name">Jordan Lee</div>
+      <div class="team-role">Design &amp; Frontend</div>
+      <div class="team-bio">UI/UX designer who believes complex data should be beautiful and readable. Responsible for everything you see — the board, scores, dashboard, and this very page.</div>
+      <span class="team-tag">~1500 Elo</span>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-banner">
+  <div class="cta-inner">
+    <div class="cta-bg">BTE</div>
+    <h2>Can you beat the engine?</h2>
+    <p>Play your first game and find out exactly where you stand. No ads, no paywalls — just you vs. Stockfish.</p>
+    <div class="cta-btns">
+      <button class="btn btn-primary btn-lg" onclick="goPlay()">Play Now — It's Free</button>
+      <a href="/index.html" class="btn btn-outline btn-lg">View Leaderboard</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2025 BTE – Beat The Engine · Made with ⚔️ by the BTE Team</span>
+    <div class="footer-links">
+      <a href="/privacy-policy.html">Privacy</a>
+      <a href="/terms-of-service.html">Terms</a>
+      <a href="/about.html">About</a>
+      <a href="/index.html">Home</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── AUTH GUARD untuk Play Now ────────────────────────────────
+const token = localStorage.getItem('chess_token');
+
+function goPlay() {
+  if (token) {
+    window.location.href = '/game.html';
+  } else {
+    document.getElementById('loginOverlay').classList.add('open');
+  }
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('open');
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+document.getElementById('loginOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLogin();
+});
+
+document.getElementById('loginPass').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+
+  if (!u || !p) {
+    errEl.textContent = 'Username and password are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      errEl.textContent = data.error || 'Login failed. Please try again.';
+      errEl.style.display = 'block';
+      return;
+    }
+    localStorage.setItem('chess_token', data.token);
+    window.location.href = '/game.html';
+  } catch(e) {
+    errEl.textContent = 'Connection error. Please try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+// ── Opsional: update konten dari API jika server tersedia ─────
+fetch('/api/pages/about').then(r => r.ok ? r.json() : null).then(data => {
+  if (!data) return;
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  if (data.stats?.length) {
+    document.getElementById('statsGrid').innerHTML = data.stats.map(s =>
+      `<div class="stat-block"><div class="stat-number">${esc(s.number)}</div><div class="stat-label">${esc(s.label)}</div></div>`
+    ).join('');
+    document.getElementById('statsGrid').style.gridTemplateColumns = `repeat(${Math.min(data.stats.length,6)},1fr)`;
+  }
+
+  if (data.values?.length) {
+    document.getElementById('valueCards').innerHTML = data.values.map(v =>
+      `<div class="value-card"><div class="value-icon">${esc(v.icon)}</div><div><div class="value-title">${esc(v.title)}</div><div class="value-desc">${esc(v.desc)}</div></div></div>`
+    ).join('');
+  }
+
+  if (data.team?.length) {
+    document.getElementById('teamGrid').innerHTML = data.team.map(t =>
+      `<div class="team-card">
+        <div class="team-avatar" style="background:${esc(t.color||'rgba(233,69,96,.1)')};border-color:${esc(t.borderColor||'rgba(233,69,96,.3)')}">${esc(t.emoji||'👤')}</div>
+        <div class="team-name">${esc(t.name)}</div>
+        <div class="team-role">${esc(t.role)}</div>
+        <div class="team-bio">${esc(t.bio)}</div>
+        ${t.elo?`<span class="team-tag">${esc(t.elo)}</span>`:''}
+      </div>`
+    ).join('');
+  }
+}).catch(() => {});
+</script>
+</body>
+
+<script>
+// ── i18n for static page ──────────────────────────────────────
+(function(){
+  if (typeof I18n === 'undefined') return;
+
+  function getLang() {
+    return localStorage.getItem('chess_lang') ||
+           localStorage.getItem('lang') ||
+           I18n.detectLang();
+  }
+
+  function buildToggle(lang) {
+    return '<div class="lang-toggle" style="display:inline-flex;margin-right:8px;vertical-align:middle;">' +
+      '<button data-lang-btn="en" onclick="staticSetLang('en')" style="padding:3px 10px;border-radius:6px 0 0 6px;border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='en'?'#e94560':'transparent') + ';color:' + (lang==='en'?'#fff':'rgba(255,255,255,.5)') + '">EN</button>' +
+      '<button data-lang-btn="id" onclick="staticSetLang('id')" style="padding:3px 10px;border-radius:0 6px 6px 0;border:1px solid rgba(255,255,255,.15);border-left:none;font-size:11px;font-weight:700;cursor:pointer;background:' + (lang==='id'?'#e94560':'transparent') + ';color:' + (lang==='id'?'#fff':'rgba(255,255,255,.5)') + '">ID</button>' +
+      '</div>';
+  }
+
+  function injectToggle() {
+    var lang = getLang();
+    var c = document.getElementById('staticLangToggle');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'staticLangToggle';
+      // Insert before first link in nav-links
+      var navLinks = document.querySelector('.nav-links');
+      if (navLinks) navLinks.insertBefore(c, navLinks.firstChild);
+      else {
+        var navInner = document.querySelector('.nav-inner');
+        if (navInner) navInner.appendChild(c);
+      }
+    }
+    c.innerHTML = buildToggle(lang);
+  }
+
+  window.staticSetLang = function(l) {
+    localStorage.setItem('chess_lang', l);
+    localStorage.setItem('lang', l);
+    I18n.setLang(l);
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    // update html lang attr
+    document.documentElement.lang = l;
+  };
+
+  // Init
+  var initLang = getLang();
+  I18n.setLang(initLang);
+  document.documentElement.lang = initLang;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      injectToggle();
+      I18n.applyDataAttrs(document.body);
+    });
+  } else {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+  }
+
+  document.addEventListener('langchange', function(e) {
+    injectToggle();
+    I18n.applyDataAttrs(document.body);
+    document.documentElement.lang = e.detail && e.detail.lang;
+  });
+})();
+</script>
+</html>
